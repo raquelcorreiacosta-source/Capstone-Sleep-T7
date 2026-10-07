@@ -17,9 +17,8 @@
 > weakness. Rows here are also direct evidence for "Reproducibility & engineering" and "Report
 > quality & defence".
 
-**Track:** `<sleep_edf | ecg_cinc2017 | har | ctg_ctu_uhb | emg_ninapro | bci_eegmmidb>` ·
-**Split unit:** `<subject | record | recording>` · **Primary metric:** `<Cohen's κ | macro-F1>` ·
-**Evaluation mode(s):** `<new-subject | within-subject + new-subject>`
+**Track:** `sleep_edf` · **Split unit:** `subject` · **Primary metric:** `Cohen's κ` ·
+**Evaluation mode(s):** `new-subject`
 
 ## Iteration log
 
@@ -29,7 +28,7 @@ spread is half a result.
 
 | # | Date | What changed & why (one line) | Primary metric **with spread** | Better than previous? | If not — why it was kept | Commit |
 |---|---|---|---|---|---|---|
-| 1 | 2026-10-01 | baseline, unchanged (floor for the rest of the project) | mean cohens_kappa 0.614 (sd 0.314, range 0.137-0.933 across 5 subjects) | — (baseline) | — | `a1b2c3d` |
+| 1 | 2026-10-07 | Supplied baseline on real Sleep-EDF; default preprocessing and features | mean cohens_kappa 0.723 (sd 0.115, range 0.596-0.822 across 3 subjects) | — (baseline) | — | — |
 | 2 |  |  |  | yes / no |  |  |
 | 3 |  |  |  | yes / no |  |  |
 | 4 |  |  |  | yes / no |  |  |
@@ -39,6 +38,10 @@ same seed. A change that lowers the metric can still be the right call (simpler,
 robust across subjects, removes a leak). Say so in the column instead of quietly reverting it:
 "kept — κ fell 0.02 but the worst-subject κ rose from 0.18 to 0.31" is a stronger result than a
 silent higher mean.*
+
+Baseline leakage check: random epoch-wise 5-fold validation produced κ = 0.899, while the
+honest subject-wise split produced κ = 0.731, a gap of +0.168. The random result is not a
+deployment claim because epochs from the same subject appeared in both training and testing.
 
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
@@ -92,12 +95,12 @@ add rows as the pipeline grows, and note the alternative you rejected.
 | Pipeline module | Option chosen | Alternative(s) considered | Why this one (one sentence) | Iteration | Revised later? |
 |---|---|---|---|---|---|
 | 1. Data loading | *e.g.* 8 subjects, both nights | more subjects, one night each | subject-level split needs both nights inside one group | 1 | — |
-| 2. Preprocessing |  |  |  |  |  |
+| 2. Preprocessing | default / no experimental preprocessing | band-pass, wavelet denoising | Establish a reference before changing signal processing | 1 | — |
 | 3. Feature extraction |  |  |  |  |  |
 | 4. Feature selection | *e.g.* `select="none"` | ANOVA `SelectKBest`, tree importances | 14 features vs. ~1 800 epochs — pruning risked more than it saved | 1 | *e.g.* **yes, iter 4** — `select_k=20` was a no-op (harness said so); switched to `k=6` |
-| 5. Classification, incl. `imbalance` | *e.g.* `imbalance="balanced"` | `"none"`, `"resample"`, `"threshold"` | *(if you kept the default, say you looked and why — a silent default earns nothing)* |  |  |
+| 5. Classification, incl. `imbalance` | supplied balanced baseline | `"none"`, SMOTE, other selection options | Keep the classifier fixed initially so preprocessing and features can be evaluated fairly | 1 | — |
 | 6. Inference |  |  |  |  |  |
-| 7. Reporting |  |  |  |  |  |
+| 7. Reporting | subject-wise LOSO with kappa and spread | random epoch split | Subject-wise evaluation matches the new-subject deployment claim | 1 | — |
 
 ## Revisions — the ones that went **backwards** (Criterion 9's actual evidence)
 
