@@ -43,6 +43,27 @@ Baseline leakage check: random epoch-wise 5-fold validation produced κ = 0.899,
 honest subject-wise split produced κ = 0.731, a gap of +0.168. The random result is not a
 deployment claim because epochs from the same subject appeared in both training and testing.
 
+## Planned experiments — Sprint 2, feature extraction (Raquel), registered 2026-10-28 before running
+
+Comparison budget, fixed before any of these were run: **5 feature configurations**, each changing
+**one thing** against the supplied baseline (row 0, re-run on the same computer). Every one is run on
+both datasets with the team's CV settings: **full** = 36 subjects (18 young + 18 older), 10-fold
+GroupKFold by subject; **young** = 18 subjects, leave-one-subject-out. Seed 0. Code:
+`tracks/sleep_edf_features.py`; runs: `notebooks/track_sleep_edf_raquel.ipynb`.
+
+| # | Experiment | cfg | Why (source) | Expected before running |
+|---|---|---|---|---|
+| 0 | baseline (Welch band power) | `{}` | reference for rows 1–5 | — |
+| 1 | switch: multitaper band power | `{"spectral_method": "multitaper"}` | lower-variance PSD on short 30-s epochs (Prerau et al. 2017) | small gain or no measurable difference |
+| 2 | switch: raw periodogram | `{"spectral_method": "periodogram"}` | inconsistent, high-variance estimator (book §7.2) | **worse** — falsification candidate |
+| 3 | switch: AR/Burg, order 16 (default, not tuned) | `{"spectral_method": "ar"}` | parametric vs non-parametric (teacher's START_HERE example) | uncertain — order risk (§7.9) |
+| 4 | idea: spindle features (11–16 Hz Hilbert envelope: peak, peak/median, bursts of 0.5–2 s) | `{"spindle": True}` | spindles are the hallmark of N2 (Warby et al. 2014) | higher N2 recall, fewer N1/N2/N3 confusions |
+| 5 | idea: per-night robust normalisation (median/IQR within each night, no labels) | `{"night_norm": True}` | removes between-subject amplitude differences (Längkvist et al. 2012) | better worst-subject κ |
+
+A difference smaller than the per-subject spread will be read as **no difference**.
+Per-night normalisation uses only each night's own epochs, so it is stateless across subjects and
+safe to compute before the folds are cut (a z-score pooled over all recordings would leak).
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
