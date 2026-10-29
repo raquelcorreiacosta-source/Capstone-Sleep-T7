@@ -1,0 +1,50 @@
+Raquel feature experiments — run started 2026-10-28 19:17 — 71 recordings / 36 subjects (young: 18)
+full 36, 10-fold | baseline (Welch)
+   mean cohens_kappa 0.747 (sd 0.108, range 0.488-0.894 across 36 subjects)
+   macro-F1 0.657 | balanced acc 0.640 | recall W 0.98  N1 0.10  N2 0.82  N3 0.68  REM 0.62
+   worst subject SC411 κ 0.488 | 1314 s
+full 36, 10-fold | switch 1: multitaper
+   mean cohens_kappa 0.748 (sd 0.109, range 0.485-0.897 across 36 subjects)
+   macro-F1 0.659 | balanced acc 0.642 | recall W 0.98  N1 0.10  N2 0.82  N3 0.68  REM 0.62
+   worst subject SC411 κ 0.485 | 5929 s
+full 36, 10-fold | switch 2: periodogram
+   mean cohens_kappa 0.747 (sd 0.109, range 0.492-0.899 across 36 subjects)
+   macro-F1 0.658 | balanced acc 0.641 | recall W 0.98  N1 0.10  N2 0.82  N3 0.68  REM 0.62
+   worst subject SC411 κ 0.492 | 2457 s
+full 36, 10-fold | switch 3: AR (order 16)
+   mean cohens_kappa 0.749 (sd 0.109, range 0.488-0.893 across 36 subjects)
+   macro-F1 0.659 | balanced acc 0.642 | recall W 0.98  N1 0.11  N2 0.82  N3 0.67  REM 0.63
+   worst subject SC411 κ 0.488 | 1500 s
+full 36, 10-fold | idea 1: spindle features
+   mean cohens_kappa 0.755 (sd 0.103, range 0.510-0.892 across 36 subjects)
+   macro-F1 0.661 | balanced acc 0.643 | recall W 0.98  N1 0.10  N2 0.82  N3 0.68  REM 0.62
+   worst subject SC411 κ 0.510 | 1210 s
+full 36, 10-fold | idea 2: per-night norm
+   mean cohens_kappa 0.706 (sd 0.125, range 0.304-0.905 across 36 subjects)
+   macro-F1 0.601 | balanced acc 0.572 | recall W 0.98  N1 0.08  N2 0.79  N3 0.45  REM 0.56
+   worst subject SC460 κ 0.304 | 2461 s
+young 18, LOSO | baseline (Welch)
+   mean cohens_kappa 0.811 (sd 0.096, range 0.468-0.896 across 18 subjects)
+   macro-F1 0.725 | balanced acc 0.705 | recall W 0.98  N1 0.17  N2 0.84  N3 0.78  REM 0.75
+   worst subject SC411 κ 0.468 | 1059 s
+young 18, LOSO | switch 1: multitaper
+   mean cohens_kappa 0.811 (sd 0.097, range 0.466-0.896 across 18 subjects)
+   macro-F1 0.726 | balanced acc 0.705 | recall W 0.98  N1 0.17  N2 0.84  N3 0.78  REM 0.75
+   worst subject SC411 κ 0.466 | 5707 s
+young 18, LOSO | switch 2: periodogram
+   mean cohens_kappa 0.813 (sd 0.092, range 0.490-0.897 across 18 subjects)
+   macro-F1 0.726 | balanced acc 0.706 | recall W 0.98  N1 0.17  N2 0.84  N3 0.78  REM 0.75
+   worst subject SC411 κ 0.490 | 1055 s
+young 18, LOSO | switch 3: AR (order 16)
+   mean cohens_kappa 0.814 (sd 0.092, range 0.490-0.894 across 18 subjects)
+   macro-F1 0.728 | balanced acc 0.707 | recall W 0.98  N1 0.17  N2 0.85  N3 0.78  REM 0.76
+   worst subject SC411 κ 0.490 | 1129 s
+young 18, LOSO | idea 1: spindle features
+   mean cohens_kappa 0.812 (sd 0.102, range 0.441-0.894 across 18 subjects)
+   macro-F1 0.724 | balanced acc 0.703 | recall W 0.99  N1 0.15  N2 0.84  N3 0.78  REM 0.75
+   worst subject SC411 κ 0.441 | 963 s
+young 18, LOSO | idea 2: per-night norm
+   mean cohens_kappa 0.757 (sd 0.111, range 0.527-0.920 across 18 subjects)
+   macro-F1 0.665 | balanced acc 0.629 | recall W 0.98  N1 0.11  N2 0.80  N3 0.61  REM 0.63
+   worst subject SC419 κ 0.527 | 1149 s
+ALL DONE 2026-10-29 02:29

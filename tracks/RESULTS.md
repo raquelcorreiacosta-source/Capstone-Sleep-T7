@@ -64,6 +64,36 @@ A difference smaller than the per-subject spread will be read as **no difference
 Per-night normalisation uses only each night's own epochs, so it is stateless across subjects and
 safe to compute before the folds are cut (a z-score pooled over all recordings would leak).
 
+### Results — run 2026-10-28 19:17 → 2026-10-29 02:29 (plan committed first: `0031216`)
+
+Full recordings (not cropped), seed 0, all 6 configurations on the same folds and the same computer.
+Raw output: `notebooks/raquel_feature_results.txt` / `.json`; script: `notebooks/run_feature_experiments.py`.
+"Paired" = per-subject κ difference vs. row 0, subjects improved / total.
+
+| # | Experiment | Full 36 (10-fold) — κ with spread | Paired (full) | Young 18 (LOSO) — κ with spread | Paired (young) | Better than baseline? | Decision |
+|---|---|---|---|---|---|---|---|
+| 0 | baseline (Welch) | mean 0.747 (sd 0.108, range 0.488–0.894) · macro-F1 0.657 | — | mean 0.811 (sd 0.096, range 0.468–0.896) · macro-F1 0.725 | — | — | reference |
+| 1 | multitaper | mean 0.748 (sd 0.109, range 0.485–0.897) · macro-F1 0.659 | +0.001, 18/36 | mean 0.811 (sd 0.097, range 0.466–0.896) · macro-F1 0.726 | +0.000, 9/18 | no (≪ spread) | rejected — no measurable difference |
+| 2 | periodogram | mean 0.747 (sd 0.109, range 0.492–0.899) · macro-F1 0.658 | +0.000, 22/36 | mean 0.813 (sd 0.092, range 0.490–0.897) · macro-F1 0.726 | +0.002, 11/18 | no (≪ spread) | **expectation falsified**: predicted worse, was not |
+| 3 | AR/Burg order 16 | mean 0.749 (sd 0.109, range 0.488–0.893) · macro-F1 0.659 | +0.002, 27/36 | mean 0.814 (sd 0.092, range 0.490–0.894) · macro-F1 0.728 | +0.003, 14/18 | no (≪ spread) | rejected — gain ~50× smaller than spread; order is an untuned risk |
+| 4 | spindle features | mean 0.755 (sd 0.103, range 0.510–0.892) · macro-F1 0.661 | **+0.008, 27/36** | mean 0.812 (sd 0.102, range 0.441–0.894) · macro-F1 0.724 | +0.001, 9/18 | small, full only | proposed to keep (team to confirm) |
+| 5 | per-night normalisation | mean 0.706 (sd 0.125, range 0.304–0.905) · macro-F1 0.601 | **−0.041, 14/36** | mean 0.757 (sd 0.111, range 0.527–0.920) · macro-F1 0.665 | −0.053, 5/18 | **no — worse** | **rejected (falsified idea)** |
+
+**Reading.**
+- **Spectral estimator (rows 1–3): no measurable difference.** All within ±0.003 of Welch, against a
+  per-subject sd of ~0.1. We keep **Welch** (default, simplest, no order parameter). The periodogram
+  did *not* lose κ as predicted: each band power integrates ~100 PSD bins of a 30-s epoch (1/30 Hz
+  spacing), and that integration already averages out most of the periodogram's per-bin variance.
+- **Spindle features (row 4): small gain on the full cohort, none on young-only.** On the full set
+  27/36 subjects improved (young 14/18 and older 13/18 inside that run) and the worst subject rose
+  0.488 → 0.510; trained and tested on young subjects only, the gain disappears (9/18). Per-stage
+  recall is unchanged (N2 0.82 → 0.82), so the gain is not the N2 effect we predicted.
+- **Per-night normalisation (row 5): clearly worse.** N3 recall fell 0.68 → 0.45 (full) and
+  0.78 → 0.61 (young): normalising erases the absolute slow-wave amplitude that identifies N3. Also,
+  each uncropped night is mostly Wake, so the median/IQR used for scaling are Wake statistics that
+  differ from night to night. **To revisit after cropping** to the sleep period.
+- **Configurations compared in this block: 5** (+ the baseline), on 2 datasets.
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
@@ -117,7 +147,7 @@ add rows as the pipeline grows, and note the alternative you rejected.
 |---|---|---|---|---|---|
 | 1. Data loading | *e.g.* 8 subjects, both nights | more subjects, one night each | subject-level split needs both nights inside one group | 1 | — |
 | 2. Preprocessing | default / no experimental preprocessing | band-pass, wavelet denoising | Establish a reference before changing signal processing | 1 | — |
-| 3. Feature extraction |  |  |  |  |  |
+| 3. Feature extraction | Welch band power + supplied 11 features; spindle features (sigma Hilbert envelope) proposed | multitaper, periodogram, AR band power; per-night normalisation | spectral estimators made no measurable difference (≪ spread), so the simplest stays; spindles gave the only consistent gain (27/36 subjects, full cohort); normalisation lost N3 | Sprint 2 (Raquel) | per-night normalisation: revisit after cropping |
 | 4. Feature selection | *e.g.* `select="none"` | ANOVA `SelectKBest`, tree importances | 14 features vs. ~1 800 epochs — pruning risked more than it saved | 1 | *e.g.* **yes, iter 4** — `select_k=20` was a no-op (harness said so); switched to `k=6` |
 | 5. Classification, incl. `imbalance` | supplied balanced baseline | `"none"`, SMOTE, other selection options | Keep the classifier fixed initially so preprocessing and features can be evaluated fairly | 1 | — |
 | 6. Inference |  |  |  |  |  |
@@ -145,6 +175,7 @@ between iterations. Record what actually happened.
 | Iteration | Who | Modules / tasks owned | Reviewed by |
 |---|---|---|---|
 | 1 |  |  |  |
+| 2 | Raquel | Module 3 (feature extraction): spectral-estimator switches (multitaper, periodogram, AR), spindle features, per-night normalisation; literature (Prerau 2017, Warby 2014, Hjorth 1970) |  |
 
 ## Final numbers (fill in once, at the end)
 
