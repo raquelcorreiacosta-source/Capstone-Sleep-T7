@@ -108,6 +108,32 @@ now: **2 more configurations**, same datasets, CV settings and seed; compared ag
 
 Context uses only epochs of the same night and no labels, so it cannot leak across subjects.
 
+### Results — round 2, run 2026-10-29 15:23 → 18:08 (plan committed first: `41d77a6`)
+
+Same datasets, folds, seed and computer as round 1. Raw output:
+`notebooks/raquel_feature_results_round2.txt` / `.json`. "Paired" = per-subject κ difference, subjects improved / total.
+
+| # | Experiment | Full 36 (10-fold) — κ with spread | Paired vs row 0 (full) | Young 18 (LOSO) — κ with spread | Paired vs row 0 (young) | N1 / REM recall (full · young) | Decision |
+|---|---|---|---|---|---|---|---|
+| 0 | baseline (from round 1) | mean 0.747 (sd 0.108, range 0.488–0.894) · macro-F1 0.657 | — | mean 0.811 (sd 0.096, range 0.468–0.896) · macro-F1 0.725 | — | 0.10 / 0.62 · 0.17 / 0.75 | reference |
+| 6 | context (t−1, t+1) | mean 0.762 (sd 0.115, range 0.505–0.916) · macro-F1 0.677 | **+0.015, 31/36** | mean 0.824 (sd 0.111, range 0.431–0.925) · macro-F1 0.748 | **+0.014, 16/18** | 0.14 / 0.64 · 0.22 / 0.78 | **kept** — prediction confirmed |
+| 7 | spindle + context | mean 0.773 (sd 0.109, range 0.506–0.916) · macro-F1 0.686 | **+0.026, 34/36** | mean 0.830 (sd 0.112, range 0.420–0.920) · macro-F1 0.753 | **+0.020, 17/18** | 0.14 / 0.66 · 0.21 / 0.79 | **kept — current best feature set** |
+
+**Reading.**
+- **Context (row 6) is the first change that moves almost every subject.** 31/36 and 16/18 improved
+  (young 17/18 and older 14/18 inside the full run). N1 recall rose 0.10 → 0.14 (full) and
+  0.17 → 0.22 (young), as predicted before running; REM rose a little. The mean gain (+0.015) is
+  still smaller than the between-subject sd (~0.11), but the *paired* result is consistent: the
+  same subjects, same folds, and nearly all of them go up.
+- **Spindle + context (row 7) beats context alone** (+0.011, 28/36 full; +0.006, 14/18 young) and
+  beats spindle alone (+0.018, 33/36; +0.019, 16/18). Spindles alone gave almost nothing on young
+  subjects (row 4), but on top of context they help: the burst is more informative when the model
+  also sees whether the neighbouring epochs are N2.
+- **Not solved: the worst subject.** SC411 (young) gets *worse* with context (0.468 → 0.431 → 0.420).
+  The mean rises while the floor drops, so this goes into the report as a limitation.
+- N1 is still the weakest stage (recall ≤ 0.22): context helps but does not fix it.
+- **Configurations compared so far: 7** (+ the baseline), on 2 datasets.
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
@@ -161,7 +187,7 @@ add rows as the pipeline grows, and note the alternative you rejected.
 |---|---|---|---|---|---|
 | 1. Data loading | *e.g.* 8 subjects, both nights | more subjects, one night each | subject-level split needs both nights inside one group | 1 | — |
 | 2. Preprocessing | default / no experimental preprocessing | band-pass, wavelet denoising | Establish a reference before changing signal processing | 1 | — |
-| 3. Feature extraction | Welch band power + supplied 11 features; spindle features (sigma Hilbert envelope) proposed | multitaper, periodogram, AR band power; per-night normalisation | spectral estimators made no measurable difference (≪ spread), so the simplest stays; spindles gave the only consistent gain (27/36 subjects, full cohort); normalisation lost N3 | Sprint 2 (Raquel) | per-night normalisation: revisit after cropping |
+| 3. Feature extraction | Welch band power + supplied 11 features + spindle features (sigma Hilbert envelope) + neighbouring-epoch context (t−1, t+1) → 42 features | multitaper, periodogram, AR band power; per-night normalisation | spectral estimators made no measurable difference (≪ spread), so the simplest stays; context improved 31/36 subjects and raised N1 recall as predicted; spindle + context improved 34/36 (κ 0.747 → 0.773 full, 0.811 → 0.830 young); normalisation lost N3 | Sprint 2 (Raquel) | per-night normalisation: revisit after cropping |
 | 4. Feature selection | *e.g.* `select="none"` | ANOVA `SelectKBest`, tree importances | 14 features vs. ~1 800 epochs — pruning risked more than it saved | 1 | *e.g.* **yes, iter 4** — `select_k=20` was a no-op (harness said so); switched to `k=6` |
 | 5. Classification, incl. `imbalance` | supplied balanced baseline | `"none"`, SMOTE, other selection options | Keep the classifier fixed initially so preprocessing and features can be evaluated fairly | 1 | — |
 | 6. Inference |  |  |  |  |  |

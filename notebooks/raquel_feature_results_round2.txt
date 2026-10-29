@@ -1,0 +1,18 @@
+Raquel feature experiments — run started 2026-10-29 15:23 — 71 recordings / 36 subjects (young: 18)
+full 36, 10-fold | idea 3: context (t-1, t+1)
+   mean cohens_kappa 0.762 (sd 0.115, range 0.505-0.916 across 36 subjects)
+   macro-F1 0.677 | balanced acc 0.657 | recall W 0.98  N1 0.14  N2 0.84  N3 0.70  REM 0.64
+   worst subject SC411 κ 0.505 | 2132 s
+full 36, 10-fold | spindle + context
+   mean cohens_kappa 0.773 (sd 0.109, range 0.506-0.916 across 36 subjects)
+   macro-F1 0.686 | balanced acc 0.665 | recall W 0.98  N1 0.14  N2 0.84  N3 0.70  REM 0.66
+   worst subject SC470 κ 0.506 | 2459 s
+young 18, LOSO | idea 3: context (t-1, t+1)
+   mean cohens_kappa 0.824 (sd 0.111, range 0.431-0.925 across 18 subjects)
+   macro-F1 0.748 | balanced acc 0.724 | recall W 0.99  N1 0.22  N2 0.86  N3 0.78  REM 0.78
+   worst subject SC411 κ 0.431 | 2080 s
+young 18, LOSO | spindle + context
+   mean cohens_kappa 0.830 (sd 0.112, range 0.420-0.920 across 18 subjects)
+   macro-F1 0.753 | balanced acc 0.729 | recall W 0.99  N1 0.21  N2 0.86  N3 0.80  REM 0.79
+   worst subject SC411 κ 0.420 | 3253 s
+ALL DONE 2026-10-29 18:08
