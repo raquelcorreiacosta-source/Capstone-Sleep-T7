@@ -94,6 +94,20 @@ Raw output: `notebooks/raquel_feature_results.txt` / `.json`; script: `notebooks
   differ from night to night. **To revisit after cropping** to the sleep period.
 - **Configurations compared in this block: 5** (+ the baseline), on 2 datasets.
 
+### Planned — round 2, registered 2026-10-29 before running
+
+The spectral switches showed the *frequency* description is saturated, and the weakest stage is
+N1 (recall 0.10). Next idea is from a different feature domain: **time context**. Budget fixed
+now: **2 more configurations**, same datasets, CV settings and seed; compared against row 0 above
+(same computer, deterministic, per-subject κ in `raquel_feature_results.json`).
+
+| # | Experiment | cfg | Why (source) | Expected before running |
+|---|---|---|---|---|
+| 6 | idea 3: neighbouring-epoch context (features of epoch t−1 and t+1 appended, 11 → 33 features) | `{"context": True}` | scorers stage with the surrounding epochs; AASM N1/REM rules are transition rules (Berry et al., AASM Manual; Supratak et al. 2017, DeepSleepNet) | **higher N1 and REM recall**; κ gain larger than rows 1–4. If N1 recall does not rise, the transition argument is wrong |
+| 7 | spindle + context (candidate final feature set) | `{"spindle": True, "context": True}` | combines row 4 (kept) with row 6 | about row 6; if lower than row 6, drop spindle |
+
+Context uses only epochs of the same night and no labels, so it cannot leak across subjects.
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything

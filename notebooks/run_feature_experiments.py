@@ -1,6 +1,7 @@
 """Sprint 2 feature experiments (Raquel): same code as the experiment cell in
 track_sleep_edf_raquel.ipynb, run as a script. Writes raquel_feature_results.txt/.json.
-Run from the repo root:  python notebooks/run_feature_experiments.py"""
+Run from the repo root:  python notebooks/run_feature_experiments.py
+Round 2 (context features):  python notebooks/run_feature_experiments.py round2"""
 import sys, os, json, time, warnings
 warnings.filterwarnings("ignore")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,12 +28,19 @@ EXPERIMENTS = [
     ("idea 1: spindle features", {"spindle": True}),
     ("idea 2: per-night norm",   {"night_norm": True}),
 ]
+TAG = ""
+if "round2" in sys.argv[1:]:
+    TAG = "_round2"
+    EXPERIMENTS = [
+        ("idea 3: context (t-1, t+1)", {"context": True}),
+        ("spindle + context",          {"spindle": True, "context": True}),
+    ]
 DATASETS = [
     ("full 36, 10-fold", recs_all,   {"cv_max_splits": 10, "seed": 0}),
     ("young 18, LOSO",   recs_young, {"loso_max_groups": 18, "seed": 0}),
 ]
 STAGES = ["W", "N1", "N2", "N3", "REM"]
-out = open("raquel_feature_results.txt", "w", encoding="utf-8")
+out = open(f"raquel_feature_results{TAG}.txt", "w", encoding="utf-8")
 def log(s):
     print(s, flush=True); out.write(s + "\n"); out.flush()
 log(f"Raquel feature experiments — run started {time.strftime('%Y-%m-%d %H:%M')} — "
@@ -54,5 +62,5 @@ for dname, drecs, cv in DATASETS:
                         "macro_f1": r["macro_f1"], "balanced_accuracy": r["balanced_accuracy"],
                         "recall": dict(zip(STAGES, map(float, rec))),
                         "per_subject_kappa": {q["group"]: q["cohens_kappa"] for q in r["spread_rows"]}})
-        json.dump(summary, open("raquel_feature_results.json", "w"), indent=1)
+        json.dump(summary, open(f"raquel_feature_results{TAG}.json", "w"), indent=1)
 log("ALL DONE " + time.strftime('%Y-%m-%d %H:%M'))

@@ -7,6 +7,7 @@ exactly; switch ONE idea on at a time to compare it against that baseline:
 
     FeatureSleepTrack(cfg={"spindle": True})       # idea 1: spindle features
     FeatureSleepTrack(cfg={"night_norm": True})    # idea 2: per-night normalisation
+    FeatureSleepTrack(cfg={"context": True})       # idea 3: neighbouring-epoch context
 
 The spectral switches need no new code; they already live on the parent class:
 
@@ -77,9 +78,22 @@ def normalise_per_night(X):
     return (X - med) / iqr
 
 
+def add_context(X):
+    """Append the previous and the next epoch's features to every epoch.
+
+    Scorers never stage an epoch alone: AASM transition rules look at the epochs
+    around it (e.g. N1 sits between W and N2). Works within ONE night only, uses
+    no labels, so nothing crosses a subject. The first/last epoch reuse their own
+    values as the missing neighbour. Shape: (n, d) -> (n, 3d)."""
+    X = np.asarray(X, float)
+    prev = np.vstack([X[:1], X[:-1]])
+    nxt = np.vstack([X[1:], X[-1:]])
+    return np.hstack([X, prev, nxt])
+
+
 class FeatureSleepTrack(SleepEDFTrack):
     #: the two new knobs are first-class cfg keys (see TrackAdapter.SUPPORTED_CFG_KEYS)
-    SUPPORTED_CFG_KEYS = SleepEDFTrack.SUPPORTED_CFG_KEYS | {"spindle", "night_norm"}
+    SUPPORTED_CFG_KEYS = SleepEDFTrack.SUPPORTED_CFG_KEYS | {"spindle", "night_norm", "context"}
 
     def extract_features(self, rec, cfg=None):
         cfg = self._cfg(cfg)
@@ -88,6 +102,8 @@ class FeatureSleepTrack(SleepEDFTrack):
             X = np.hstack([X, spindle_features(rec.epochs["eeg"], rec.fs)])
         if cfg.get("night_norm"):
             X = normalise_per_night(X)
+        if cfg.get("context"):
+            X = add_context(X)
         return X, y, group
 
     def feature_names(self, cfg=None):
@@ -95,4 +111,6 @@ class FeatureSleepTrack(SleepEDFTrack):
         names = super().feature_names(cfg)
         if cfg.get("spindle"):
             names = names + SPINDLE_NAMES
+        if cfg.get("context"):
+            names = names + [n + "_prev" for n in names] + [n + "_next" for n in names]
         return names
