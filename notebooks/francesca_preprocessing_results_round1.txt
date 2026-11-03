@@ -1,0 +1,35 @@
+Francesca preprocessing experiments — 71 recordings / 36 subjects (young: 18)
+full 36, 10-fold | baseline (none)
+    mean cohens_kappa 0.748 (sd 0.108, range 0.484-0.899 across 36 subjects)
+    macro-F1 0.659 | balanced acc 0.642 | recall W 0.98  N1 0.11  N2 0.82  N3 0.68  REM 0.62
+    worst subject SC411 κ 0.484 | 1493 s
+full 36, 10-fold | switch 1: 0.3-30 Hz EEG
+    mean cohens_kappa 0.752 (sd 0.104, range 0.505-0.895 across 36 subjects)
+    macro-F1 0.665 | balanced acc 0.651 | recall W 0.98  N1 0.11  N2 0.82  N3 0.72  REM 0.63
+    worst subject SC435 κ 0.505 | 1016 s
+full 36, 10-fold | switch 2: 0.3-30 Hz EEG+EOG
+    mean cohens_kappa 0.761 (sd 0.094, range 0.528-0.896 across 36 subjects)
+    macro-F1 0.670 | balanced acc 0.657 | recall W 0.98  N1 0.13  N2 0.82  N3 0.72  REM 0.63
+    worst subject SC477 κ 0.528 | 1018 s
+full 36, 10-fold | switch 3: wavelet (db4)
+    mean cohens_kappa 0.716 (sd 0.125, range 0.443-0.885 across 36 subjects)
+    macro-F1 0.634 | balanced acc 0.622 | recall W 0.97  N1 0.09  N2 0.78  N3 0.67  REM 0.60
+    worst subject SC423 κ 0.443 | 1353 s
+
+young 18, LOSO | baseline (none)
+    mean cohens_kappa 0.810 (sd 0.096, range 0.468-0.894 across 18 subjects)
+    macro-F1 0.724 | balanced acc 0.704 | recall W 0.98  N1 0.17  N2 0.84  N3 0.78  REM 0.75
+    worst subject SC411 κ 0.468 | 1329 s
+young 18, LOSO | switch 1: 0.3-30 Hz EEG
+    mean cohens_kappa 0.809 (sd 0.080, range 0.558-0.897 across 18 subjects)
+    macro-F1 0.721 | balanced acc 0.704 | recall W 0.98  N1 0.17  N2 0.84  N3 0.79  REM 0.74
+    worst subject SC411 κ 0.558 | 1275 s
+young 18, LOSO | switch 2: 0.3-30 Hz EEG+EOG
+    mean cohens_kappa 0.819 (sd 0.059, range 0.695-0.901 across 18 subjects)
+    macro-F1 0.724 | balanced acc 0.708 | recall W 0.98  N1 0.17  N2 0.85  N3 0.79  REM 0.75
+    worst subject SC411 κ 0.695 | 882 s
+young 18, LOSO | switch 3: wavelet (db4)
+    mean cohens_kappa 0.769 (sd 0.133, range 0.332-0.884 across 18 subjects)
+    macro-F1 0.701 | balanced acc 0.681 | recall W 0.97  N1 0.18  N2 0.80  N3 0.73  REM 0.72
+    worst subject SC411 κ 0.332 | 2457 s
+ALL DONE
