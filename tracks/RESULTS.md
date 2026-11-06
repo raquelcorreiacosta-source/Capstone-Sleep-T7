@@ -134,6 +134,26 @@ Same datasets, folds, seed and computer as round 1. Raw output:
 - N1 is still the weakest stage (recall ≤ 0.22): context helps but does not fix it.
 - **Configurations compared so far: 7** (+ the baseline), on 2 datasets.
 
+### Planned — round 3, cropped nights, registered 2026-11-06 before running
+
+Rafa's night cut (commit `bd0c5a4`) keeps 30 min of Wake before the first and after the last
+non-Wake epoch: 192 580 → 83 800 epochs, Wake 68.6 % → 27.8 % (young 68.0 % → 19.5 %). Her
+notebook baseline on the cropped nights: κ 0.645 (sd 0.118) full, 0.714 (sd 0.113) young. All
+round 1–2 numbers were on uncropped nights, so they must be checked again here. Budget fixed now:
+**3 runs** (the baseline plus 2 configurations), same CV settings and seed, compared with each other on
+the cropped nights only (not with rounds 1–2). `night_cut` is copied unchanged into
+`run_feature_experiments.py` (`round3`).
+
+| # | Experiment | cfg | Why | Expected before running |
+|---|---|---|---|---|
+| 8 | baseline, cropped | `{}` | new reference for rows 9–10; checks we reproduce Rafa's number | κ 0.645 full / 0.714 young (Rafa's run). A different value means the two set-ups differ |
+| 9 | spindle + context, cropped | `{"spindle": True, "context": True}` | is the round 2 choice still right once the easy Wake is gone? | mean paired Δκ > 0 with ≥ 24/36 and ≥ 12/18 subjects improving; N1 recall above row 8. If not, the round 2 gain came from Wake and the choice is revisited |
+| 10 | per-night normalisation, cropped (**re-test of row 5**) | `{"night_norm": True}` | row 5 was rejected with the explanation that median/IQR were Wake statistics; cropping removes most of that Wake | if that explanation is right: a smaller loss than row 5 (Δκ above −0.041 full / −0.053 young) and a smaller N3 recall drop. **Adopted only if** mean Δκ ≥ 0 and ≥ half the subjects improve on both datasets; otherwise it stays rejected and the report says so |
+
+Nights with a nap before the main sleep (e.g. SC4072E0) keep the nap and the Wake between, so
+some cropped nights are still long. Cropping uses the labels to find the sleep period, so it
+cannot be applied as-is to the hold-out (open question for the team).
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
