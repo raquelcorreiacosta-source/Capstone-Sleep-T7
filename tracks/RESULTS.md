@@ -49,7 +49,9 @@ Comparison budget, fixed before any of these were run: **5 feature configuration
 **one thing** against the supplied baseline (row 0, re-run on the same computer). Every one is run on
 both datasets with the team's CV settings: **full** = 36 subjects (18 young + 18 older), 10-fold
 GroupKFold by subject; **young** = 18 subjects, leave-one-subject-out. Seed 0. Code:
-`tracks/sleep_edf_features.py`; runs: `notebooks/track_sleep_edf_raquel.ipynb`.
+`tracks/sleep_edf_features.py` (since 2026-11-07 moved into `tracks/sleep_edf.py` as the cfg switches
+`spindle`, `context`, `night_norm`, all off by default; features checked identical);
+runs: `notebooks/track_sleep_edf_raquel.ipynb`.
 
 | # | Experiment | cfg | Why (source) | Expected before running |
 |---|---|---|---|---|
