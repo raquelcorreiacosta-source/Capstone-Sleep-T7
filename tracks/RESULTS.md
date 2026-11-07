@@ -154,6 +154,38 @@ Nights with a nap before the main sleep (e.g. SC4072E0) keep the nap and the Wak
 some cropped nights are still long. Cropping uses the labels to find the sleep period, so it
 cannot be applied as-is to the hold-out (open question for the team).
 
+### Results — round 3, run 2026-11-06 23:53 → 2026-11-07 01:02 (plan committed first: `15ca25d`)
+
+Cropped nights (83 800 epochs), same CV settings, seed and computer as rounds 1–2. Raw output:
+`notebooks/raquel_feature_results_round3.txt` / `.json`. "Paired" = per-subject κ difference vs
+row 8, subjects improved / total.
+
+| # | Experiment | Full 36 (10-fold) — κ with spread | Paired vs row 8 (full) | Young 18 (LOSO) — κ with spread | Paired vs row 8 (young) | Recall N1 / N3 / REM (full · young) | Decision |
+|---|---|---|---|---|---|---|---|
+| 8 | baseline, cropped | mean 0.647 (sd 0.118, range 0.351–0.819) · macro-F1 0.661 | — | mean 0.716 (sd 0.114, range 0.347–0.823) · macro-F1 0.717 | — | 0.19 / 0.69 / 0.64 · 0.26 / 0.79 / 0.77 | new reference |
+| 9 | spindle + context, cropped | mean 0.681 (sd 0.126, range 0.369–0.852) · macro-F1 0.692 | **+0.035 (sd 0.023), 34/36** | mean 0.751 (sd 0.125, range 0.325–0.854) · macro-F1 0.748 | **+0.035 (sd 0.028), 17/18** | 0.23 / 0.70 / 0.69 · 0.30 / 0.81 / 0.82 | **kept** — prediction confirmed |
+| 10 | per-night norm, cropped (re-test of row 5) | mean 0.634 (sd 0.108, range 0.377–0.813) · macro-F1 0.641 | −0.013 (sd 0.086), 17/36 | mean 0.690 (sd 0.107, range 0.423–0.838) · macro-F1 0.695 | −0.026 (sd 0.071), 6/18 | 0.15 / 0.58 / 0.70 · 0.24 / 0.68 / 0.79 | **still rejected** — adoption rule not met |
+
+**Reading.**
+- **Row 8 reproduces Rafa's baseline** within 0.002 (0.647 vs 0.645 full, 0.716 vs 0.714 young),
+  so the copy of `night_cut` matches. Cropping lowers κ by about 0.10 on both datasets: the
+  uncropped numbers were inflated by easy Wake, and κ is now below the human ceiling (~0.76).
+- **Spindle + context survives cropping, and the gain is larger** than on whole nights (+0.035 vs
+  +0.026 full; +0.035 vs +0.020 young), with 34/36 and 17/18 subjects improving. N1 recall rose
+  (0.19 → 0.23 full, 0.26 → 0.30 young), as predicted. The round 2 choice is confirmed, not an
+  effect of Wake. The mean gain is still smaller than the between-subject sd (~0.12), but larger
+  than the paired sd.
+- **Same exception as before: SC411** (young) is the only young subject that gets worse
+  (0.347 → 0.325). The floor of the young subset still drops while the mean rises.
+- **Per-night normalisation, re-tested:** the loss halved (−0.041 → −0.013 full, −0.053 → −0.026
+  young) and the N3 recall drop shrank (0.68 → 0.45 before vs 0.69 → 0.58 now, full). So the
+  Wake explanation is **partly supported**: the Wake was part of the problem, but not all of it.
+  The rule registered before running (Δκ ≥ 0 and ≥ half the subjects on both datasets) is not met
+  (17/36, 6/18), so it **stays rejected**. Noted, not acted on: it raised the worst subjects
+  (young SC411 0.347 → 0.423; full minimum 0.351 → 0.377), but that reading was not registered
+  before running.
+- **Configurations compared so far: 9** (+ the 2 baselines), on 2 datasets.
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
