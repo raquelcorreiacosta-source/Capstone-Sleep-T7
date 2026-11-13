@@ -43,6 +43,33 @@ Baseline leakage check: random epoch-wise 5-fold validation produced κ = 0.899,
 honest subject-wise split produced κ = 0.731, a gap of +0.168. The random result is not a
 deployment claim because epochs from the same subject appeared in both training and testing.
 
+### Planned experiments, Sprint 2, preprocessing (Francesca), registered 2026-10-31 before running
+Budget: 3 switches vs the baseline, both protocols, seed 0.
+
+| Switch | cfg | Prediction | Outcome |
+|---|---|---|---|
+| S1 | bandpass, eeg_band (0.3, 30) | worst subject improves; Wake recall slightly lower | worst subject improved (full 0.484 → 0.505, young 0.468 → 0.558); Wake recall unchanged (0.98) |
+| S2 | S1 + filter_channels (eeg, eog) | better REM recall; N1 probably worse | REM 0.62 → 0.63, N1 0.11 → 0.13: not supported |
+| S3 | wavelet db4 | N2 recall drops (spindles); K-complexes kept | N2 0.82 → 0.78: confirmed; K-complexes not tested |
+
+| Experiment | Full 36 (10-fold) κ with spread | Paired (full) | Young 18 (LOSO) κ with spread | Paired (young) | Decision |
+|---|---|---|---|---|---|
+| baseline | 0.748 (sd 0.108, 0.484–0.899) | — | 0.810 (sd 0.096, 0.468–0.894) | — | reference |
+| S1 | 0.752 (sd 0.104, 0.505–0.895) | +0.004, 16/36, p=0.91 | 0.809 (sd 0.080, 0.558–0.897) | −0.001, 5/18, p=0.08 | not kept alone |
+| S2 | 0.761 (sd 0.094, 0.528–0.896) | +0.013, 17/36, p=0.29 | 0.819 (sd 0.059, 0.695–0.901) | +0.008, 6/18, p=0.37 | **kept** |
+| S3 | 0.716 (sd 0.125, 0.443–0.885) | not computed | 0.769 (sd 0.133, 0.332–0.884) | not computed | rejected |
+
+Conclusions:
+- Mean κ gain of S2 is not distinguishable from zero (p = 0.29 full, 0.37 young). Kept because it
+  was never worse than baseline and raised the worst subject. 
+- No mains hum, drift, electrode pops or time/unit misalignment found. The high-frequency floor
+  varies between recordings but does not predict κ (Spearman ρ = −0.07, p = 0.70).
+- The gain is concentrated in SC411 (full 0.484 → 0.732, young 0.468 → 0.695). The EEG filter alone
+  gave 0.484 → 0.572 (full); adding the EOG filter gave 0.732.
+- SC411's EOG is slightly higher in amplitude than the cohort (3rd of 36 in power >30 Hz) but
+  shows no drift or artefact. Cause of the improvement was not established.
+
+
 ## Planned experiments — Sprint 2, feature extraction (Raquel), registered 2026-10-28 before running
 
 Comparison budget, fixed before any of these were run: **5 feature configurations**, each changing
