@@ -47,7 +47,7 @@ recall are in the detailed logs below.
 | 11 | 2026-11-05 | **Night cut**: keep 30 min of Wake before/after sleep; whole nights are 69 % Wake, which inflates κ (Rafa) | full 0.647 (sd 0.118, 0.351–0.819) · young 0.716 (sd 0.114, 0.347–0.823) | lower, **on purpose** | **kept** — removes easy Wake (69 % → 28 %); numbers now below the human ceiling (κ ≈ 0.76), so realistic | `bd0c5a4` |
 | 12 | 2026-11-06 | Cut + spindle + context: does the feature gain survive without the easy Wake? (Raquel) | full 0.681 (sd 0.126, 0.369–0.852) · young 0.751 (sd 0.125, 0.325–0.854) | yes (+0.035, 34/36 · +0.035, 17/18) | **kept** | `af276e1` |
 | 13 | 2026-11-06 | Cut + per-night normalisation: **re-test of row 5**, was Wake the cause? (Raquel) | full 0.634 (sd 0.108, 0.377–0.813) · young 0.690 (sd 0.107, 0.423–0.838) | no (loss halved: −0.041 → −0.013) | still rejected — explanation only partly right | `af276e1` |
-| 14 | 2026-11-14 | Cut + S2 (Francesca) | *to fill in* | | | |
+| 14 | 2026-11-14 | Cut + S2 (Francesca) | full 0.658 (sd 0.110, 0.417-0.825) · young 0.717 (sd 0.094, 0.479-0.827)| no on average (+0.011, 18/36, p = 0.24 · +0.001, 7/18, p = 0.39) | **kept** — raises the worst subject SC411 (full 0.351 → 0.495, young 0.347 → 0.479); neutral for the others | `2b3a05e` |
 | 15 | 2026-11-15 | **Full pipeline**: cut + S2 + spindle + context (Rafa) | full *to fill in* · young 0.763 *(sd, range to fill in)* | yes vs row 12 (young 0.751 → 0.763) | | |
 | 16 | 2026-11-15 | Cut-trained model scored on cropped vs whole nights, 5 subjects (Rafa) | *to fill in* | — (check, not a change) | | |
 | 17 | | Feature selection on the full pipeline (Raquel) | *to do* | | | |
@@ -83,9 +83,7 @@ Budget: 3 switches vs the baseline, both protocols, seed 0.
 
 Conclusions:
 - Mean κ gain of S2 is not distinguishable from zero (p = 0.29 full, 0.37 young). Kept because it
-  was never worse than baseline and raised the worst subject. 
-- No mains hum, drift, electrode pops or time/unit misalignment found. The high-frequency floor
-  varies between recordings but does not predict κ (Spearman ρ = −0.07, p = 0.70).
+  was never worse than baseline and raised the worst subject.
 - The gain is concentrated in SC411 (full 0.484 → 0.732, young 0.468 → 0.695). The EEG filter alone
   gave 0.484 → 0.572 (full); adding the EOG filter gave 0.732.
 - SC411's EOG is slightly higher in amplitude than the cohort (3rd of 36 in power >30 Hz) but
