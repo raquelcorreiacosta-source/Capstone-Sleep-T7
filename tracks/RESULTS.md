@@ -26,12 +26,32 @@ Paste the metric straight from the harness — `rep["summary"]` prints the requi
 `mean cohens_kappa 0.61 (sd 0.12, range 0.34-0.73 across 8 subjects)`. A pooled number with no
 spread is half a result.
 
-| # | Date | What changed & why (one line) | Primary metric **with spread** | Better than previous? | If not — why it was kept | Commit |
+Summary of every step, in the order it was run. κ = mean Cohen's κ per subject (sd, range).
+**Full** = 36 subjects, 10-fold GroupKFold; **young** = 18 subjects, LOSO; seed 0. Rows 2–10 are
+on whole nights, rows 11 onwards on cropped nights (30 min of Wake kept before and after sleep), so
+the two blocks are not directly comparable. Details, pre-registered predictions and per-stage
+recall are in the detailed logs below.
+
+| # | Date | What changed & why (one line) | Primary metric **with spread** (full · young) | Better than previous? | If not — why it was kept | Commit |
 |---|---|---|---|---|---|---|
-| 1 | 2026-10-07 | Supplied baseline on real Sleep-EDF; default preprocessing and features | mean cohens_kappa 0.723 (sd 0.115, range 0.596-0.822 across 3 subjects) | — (baseline) | — | — |
-| 2 |  |  |  | yes / no |  |  |
-| 3 |  |  |  | yes / no |  |  |
-| 4 |  |  |  | yes / no |  |  |
+| 1 | 2026-10-07 | Supplied baseline on real Sleep-EDF; default preprocessing and features (Rafa) | 0.723 (sd 0.115, range 0.596–0.822, **3 subjects**) | — (baseline) | first run; too few subjects to compare with the rows below | — |
+| 2 | 2026-10-28 | Same baseline on the full cohort and the young subset, the reference for rows 3–10 (Raquel) | full 0.747 (sd 0.108, 0.488–0.894) · young 0.811 (sd 0.096, 0.468–0.896) | — (reference) | — | `7cb8b50` |
+| 3 | 2026-10-28 | Spectral estimator for the 5 EEG band powers: multitaper / periodogram / AR(16) instead of Welch (Raquel) | full 0.748 / 0.747 / 0.749 · young 0.811 / 0.813 / 0.814 | no (all within ±0.003) | rejected — no measurable difference, **Welch kept** as the simplest | `7cb8b50` |
+| 4 | 2026-10-28 | + 3 spindle features (11–16 Hz Hilbert envelope), spindles mark N2 (Raquel) | full 0.755 (sd 0.103, 0.510–0.892) · young 0.812 (sd 0.102, 0.441–0.894) | weak (young 9/18 improved; N2 recall unchanged) | not kept alone | `7cb8b50` |
+| 5 | 2026-10-28 | Per-night normalisation (median/IQR) to remove amplitude differences between people (Raquel) | full 0.706 (sd 0.125, 0.304–0.905) · young 0.757 (sd 0.111, 0.527–0.920) | **no** (N3 recall 0.68 → 0.45) | rejected | `7cb8b50` |
+| 6 | 2026-10-29 | + previous/next epoch features (context), as scorers look at neighbours (Raquel) | full 0.762 (sd 0.115, 0.505–0.916) · young 0.824 (sd 0.111, 0.431–0.925) | yes (31/36, 16/18 improved; N1 recall up) | — | `c4fa852` |
+| 7 | 2026-10-29 | Spindle + context together (Raquel) | full **0.773** (sd 0.109, 0.506–0.916) · young **0.830** (sd 0.112, 0.420–0.920) | yes (+0.026, 34/36 · +0.020, 17/18) | **kept** — worst young subject fell (SC411 0.468 → 0.420) | `c4fa852` |
+| 8 | 2026-11-13 | Preprocessing S1: EEG band-pass 0.3–30 Hz (Francesca) | full 0.752 (sd 0.104, 0.505–0.895) · young 0.809 (sd 0.080, 0.558–0.897) | no measurable difference | not kept alone | `a87ba9e` |
+| 9 | 2026-11-13 | Preprocessing S2: S1 + same band-pass on the EOG (Francesca) | full 0.761 (sd 0.094, 0.528–0.896) · young 0.819 (sd 0.059, 0.695–0.901) | small, not significant (p = 0.29 / 0.37) | **kept** — never worse, worst subject rose (SC411 0.484 → 0.732) | `a87ba9e` |
+| 10 | 2026-11-13 | Preprocessing S3: wavelet denoising (db4) (Francesca) | full 0.716 (sd 0.125, 0.443–0.885) · young 0.769 (sd 0.133, 0.332–0.884) | **no** (N2 recall 0.82 → 0.78) | rejected | `a87ba9e` |
+| 11 | 2026-11-05 | **Night cut**: keep 30 min of Wake before/after sleep; whole nights are 69 % Wake, which inflates κ (Rafa) | full 0.647 (sd 0.118, 0.351–0.819) · young 0.716 (sd 0.114, 0.347–0.823) | lower, **on purpose** | **kept** — removes easy Wake (69 % → 28 %); numbers now below the human ceiling (κ ≈ 0.76), so realistic | `bd0c5a4` |
+| 12 | 2026-11-06 | Cut + spindle + context: does the feature gain survive without the easy Wake? (Raquel) | full 0.681 (sd 0.126, 0.369–0.852) · young 0.751 (sd 0.125, 0.325–0.854) | yes (+0.035, 34/36 · +0.035, 17/18) | **kept** | `af276e1` |
+| 13 | 2026-11-06 | Cut + per-night normalisation: **re-test of row 5**, was Wake the cause? (Raquel) | full 0.634 (sd 0.108, 0.377–0.813) · young 0.690 (sd 0.107, 0.423–0.838) | no (loss halved: −0.041 → −0.013) | still rejected — explanation only partly right | `af276e1` |
+| 14 | 2026-11-14 | Cut + S2 (Francesca) | full 0.658 (sd 0.110, 0.417-0.825) · young 0.717 (sd 0.094, 0.479-0.827)| no on average (+0.011, 18/36, p = 0.24 · +0.001, 7/18, p = 0.39) | **kept** — raises the worst subject SC411 (full 0.351 → 0.495, young 0.347 → 0.479); neutral for the others | `2b3a05e` |
+| 15 | 2026-11-15 | **Full pipeline**: cut + S2 + spindle + context (Rafa) | full *to fill in* · young 0.763 *(sd, range to fill in)* | yes vs row 12 (young 0.751 → 0.763) | | |
+| 16 | 2026-11-15 | Cut-trained model scored on cropped vs whole nights, 5 subjects (Rafa) | *to fill in* | — (check, not a change) | | |
+| 17 | | Feature selection on the full pipeline (Raquel) | *to do* | | | |
+| 18 | | Classifier comparison on the full pipeline (Rafa) | *to do* | | | |
 
 *"Better" means better under the same honest harness — same split unit, same evaluation mode,
 same seed. A change that lowers the metric can still be the right call (simpler, faster, more
@@ -42,6 +62,8 @@ silent higher mean.*
 Baseline leakage check: random epoch-wise 5-fold validation produced κ = 0.899, while the
 honest subject-wise split produced κ = 0.731, a gap of +0.168. The random result is not a
 deployment claim because epochs from the same subject appeared in both training and testing.
+
+## Detailed experiment logs (evidence for the rows above)
 
 ### Planned experiments, Sprint 2, preprocessing (Francesca), registered 2026-10-31 before running
 Budget: 3 switches vs the baseline, both protocols, seed 0.
@@ -61,16 +83,14 @@ Budget: 3 switches vs the baseline, both protocols, seed 0.
 
 Conclusions:
 - Mean κ gain of S2 is not distinguishable from zero (p = 0.29 full, 0.37 young). Kept because it
-  was never worse than baseline and raised the worst subject. 
-- No mains hum, drift, electrode pops or time/unit misalignment found. The high-frequency floor
-  varies between recordings but does not predict κ (Spearman ρ = −0.07, p = 0.70).
+  was never worse than baseline and raised the worst subject.
 - The gain is concentrated in SC411 (full 0.484 → 0.732, young 0.468 → 0.695). The EEG filter alone
   gave 0.484 → 0.572 (full); adding the EOG filter gave 0.732.
 - SC411's EOG is slightly higher in amplitude than the cohort (3rd of 36 in power >30 Hz) but
   shows no drift or artefact. Cause of the improvement was not established.
 
 
-## Planned experiments — Sprint 2, feature extraction (Raquel), registered 2026-10-28 before running
+### Planned experiments — Sprint 2, feature extraction (Raquel), registered 2026-10-28 before running
 
 Comparison budget, fixed before any of these were run: **5 feature configurations**, each changing
 **one thing** against the supplied baseline (row 0, re-run on the same computer). Every one is run on
