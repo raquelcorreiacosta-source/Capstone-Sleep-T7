@@ -33,8 +33,14 @@ recall are in the detailed logs below.
 | 14 | 2026-11-14 | Night Cut + preprocessing S2 (Francesca) | full 0.658 (sd 0.110, 0.417-0.825) · young 0.717 (sd 0.094, 0.479-0.827)| no on average (+0.011, 18/36, p = 0.24 · +0.001, 7/18, p = 0.39) | **kept** — raises the worst subject SC411 (full 0.351 → 0.495, young 0.347 → 0.479); neutral for the others | `2b3a05e` |
 | 15 | 2026-11-15 | **Full pipeline**:Night cut + preprocessing S2 + spindle + context (Rafa) | full 0.692 (sd 0.118, range 0.412-0.849 · young 0.763 (sd 0.093, range 0.530-0.851| yes vs row 12 (young 0.751 → 0.763) | reference - puts together  everything that was implemented and tested up to this point| `bb3730d` |
 | 16 | 2026-11-15 | Cut-trained model scored on cropped vs whole nights, 5 subjects: SC413 , SC414, SC423, SC441, SC 467 (Rafa) | night cut : 0.707 , whole recording: 0.807  | — (check, not a change) | | |
-| 17 | | Feature selection on the full pipeline (Rafa) | *to do* | | | |
-| 18 | | Classifier comparison on the full pipeline (Rafa) | *to do* | | | |
+| 17 | 2026-11-20 | **RF full pipeline + feature selection (filter, ANOVA)**: ANOVA F-test keeps the best 21 of 42 features, refit inside each training fold; same features, folds and balanced RF as row 15 (Rafa) | full 0.640 (sd 0.110, 0.438–0.811) · young 0.743 (sd 0.107, 0.502–0.855) | **no** (−0.052, 6/36 improved · −0.020, 3/18); full: REM recall 0.70 → 0.59, REM → N2 0.17 → 0.29 | not kept — on mixed young + older training data ANOVA drops `spindle_count` (+ prev/next), the main N2-vs-REM cue for young subjects: in the full run young −0.079 (18/18 worse) vs older −0.025 (12/18) | *to add* |
+| 18 | 2026-11-20 | **RF full pipeline + feature selection (embedded, tree importance)**: random-forest importance keeps the 21 of 42 features above the median, refit inside each training fold; same set-up as row 17 (Rafa) | full 0.665 (sd 0.118, 0.462–0.837) · young 0.746 (sd 0.101, 0.479–0.852) | **no** (−0.026, 7/36 improved · −0.018, 4/18); half of ANOVA's loss on full, same on young; REM → N2 0.17 → 0.19 | not kept — no gain over all 42 features; worst subject rose on full (SC470 0.412 → 0.462) but fell on young (SC411 0.530 → 0.479) | *to add* |
+| 19 | | Classifier comparison on the full pipeline (Rafa) | *to do* | | | |
+
+Rows 17–18: the plan (one filter, one embedded, one wrapper method, each keeping k = 21 = what the
+median threshold of the tree selector keeps) was written down after row 17 was run, not registered
+before it. The wrapper (RFE) has not been run. Per-subject κ: `notebooks/rf_anova_k21_per_subject_*.csv`,
+`notebooks/rf_tree_per_subject_*.csv`; working log: `notebooks/rafaela_feature_selection_results.md`.
 
 *"Better" means better under the same honest harness — same split unit, same evaluation mode,
 same seed. A change that lowers the metric can still be the right call (simpler, faster, more
