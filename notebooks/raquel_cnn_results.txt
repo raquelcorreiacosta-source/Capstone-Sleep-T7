@@ -1,0 +1,20 @@
+CNN experiment - started 2026-11-23 16:21 - 71 nights, 36 subjects - signals ready in 107 s
+fold 0: test [np.str_('SC405'), np.str_('SC427'), np.str_('SC465')] | 75167 training epochs | 772 s
+fold 1: test [np.str_('SC435'), np.str_('SC453'), np.str_('SC460')] | 76317 training epochs | 617 s
+fold 2: test [np.str_('SC410'), np.str_('SC414'), np.str_('SC470')] | 76416 training epochs | 579 s
+fold 3: test [np.str_('SC400'), np.str_('SC422'), np.str_('SC433')] | 76425 training epochs | 559 s
+fold 4: test [np.str_('SC413'), np.str_('SC425'), np.str_('SC431'), np.str_('SC467')] | 75556 training epochs | 553 s
+fold 5: test [np.str_('SC402'), np.str_('SC409'), np.str_('SC418'), np.str_('SC419')] | 74836 training epochs | 561 s
+fold 6: test [np.str_('SC407'), np.str_('SC411'), np.str_('SC417'), np.str_('SC455')] | 74909 training epochs | 556 s
+fold 7: test [np.str_('SC401'), np.str_('SC415'), np.str_('SC430'), np.str_('SC449')] | 74873 training epochs | 580 s
+fold 8: test [np.str_('SC403'), np.str_('SC441'), np.str_('SC450'), np.str_('SC477')] | 74857 training epochs | 559 s
+fold 9: test [np.str_('SC404'), np.str_('SC406'), np.str_('SC412'), np.str_('SC423')] | 74844 training epochs | 537 s
+
+CNN, cut test nights: kappa 0.685 (sd 0.092, 0.508-0.865) | pooled 0.693 | acc 0.764 | macro-F1 0.733 | recall W 0.85  N1 0.66  N2 0.65  N3 0.91  REM 0.87
+RF,  cut test nights: kappa 0.692 (sd 0.116) | acc 0.782 | macro-F1 0.702 | recall W 0.91  N1 0.25  N2 0.86  N3 0.74  REM 0.70
+CNN vs RF: -0.006, 16/36 subjects better, Wilcoxon p = 0.57 | young -0.012, older -0.001
+
+CNN, whole test nights: kappa 0.772 (sd 0.093, 0.542-0.904) | pooled 0.770 | acc 0.881 | macro-F1 0.729 | recall W 0.95  N1 0.66  N2 0.65  N3 0.91  REM 0.87
+RF,  whole test nights: kappa 0.776 (sd 0.102) | acc 0.889 | macro-F1 0.708 | recall W 0.96  N1 0.25  N2 0.85  N3 0.74  REM 0.71
+CNN vs RF: -0.004, 14/36 subjects better, Wilcoxon p = 0.48 | young -0.001, older -0.006
+ALL DONE 2026-11-23 17:59
