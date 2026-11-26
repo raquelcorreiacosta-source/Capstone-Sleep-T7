@@ -18,6 +18,11 @@ Two scorings, both from a model trained on cut nights:
   whole    - test nights scored in full, as the hold-out is scored (Farhad, email 2),
              and the same predictions scored only inside the sleep +-30 min window.
 
+Data integrity (tracks/integrity.py), on the raw nights before anything else: broken nights
+are removed; epochs with no signal (non-finite, flatline, <5 uV, >50% at the sensor rail) are
+left out of the RF training and of the transition counts, but every test epoch is scored (in
+the HMM such an epoch gets a flat emission, so its stage comes from its neighbours).
+
 Run from the repo root:  python notebooks/run_hmm_experiment.py
 Writes notebooks/raquel_hmm_results.txt and .json."""
 import sys, os, json, time, warnings
@@ -31,6 +36,7 @@ from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 from sklearn.metrics import cohen_kappa_score, accuracy_score, f1_score, recall_score
 from sleep_edf import SleepEDFTrack
 from adapter import Recording
+from integrity import attach_rails, screen, train_mask, summary_line
 
 YOUNG = [0,1,2,3,4,5,6,7,9,10,11,12,13,14,15,17,18,19]
 OLDER = [22,23,25,27,30,31,33,35,41,49,50,53,55,60,65,67,70,77]
@@ -53,12 +59,16 @@ def night_cut(rec):
                      labels=rec.labels[s:e], meta=meta)
 
 # ---------- smoothing ----------
-def transition_matrix(label_seqs, classes):
+def transition_matrix(label_seqs, classes, masks=None):
+    """Counts consecutive label pairs; with `masks`, a pair counts only if both epochs are usable
+    (dropping an epoch from the sequence would invent a transition that never happened)."""
     ix = {c: i for i, c in enumerate(classes)}
     T = np.ones((len(classes), len(classes)))
-    for lab in label_seqs:
+    for j, lab in enumerate(label_seqs):
         a = np.array([ix[l] for l in lab])
-        np.add.at(T, (a[:-1], a[1:]), 1)
+        ok = np.ones(len(a), bool) if masks is None else masks[j]
+        both = ok[:-1] & ok[1:]
+        np.add.at(T, (a[:-1][both], a[1:][both]), 1)
     return T / T.sum(1, keepdims=True)
 
 def viterbi(P, T, eps=1e-4):
@@ -92,11 +102,14 @@ track = SleepEDFTrack()
 recs = track.load_cached("data_cache/sleep_edf")
 recs = [r for r in recs if r.group in {f"SC4{s:02d}" for s in YOUNG + OLDER}]
 track.assert_no_holdout(recs)
+attach_rails(recs, "data_cache/sleep_edf")        # integrity check on the raw nights (tracks/integrity.py)
+recs, bad_nights, _ = screen(recs)
 out = open("raquel_hmm_results.txt", "w", encoding="utf-8")
 def log(s):
     print(s, flush=True); out.write(s + "\n"); out.flush()
 log(f"HMM experiment - started {time.strftime('%Y-%m-%d %H:%M')} - {len(recs)} nights, "
     f"{len({r.group for r in recs})} subjects")
+log(summary_line(recs, bad_nights))
 
 t0 = time.time()
 nights = []
@@ -105,7 +118,9 @@ for r in recs:
     Xw, yw, _ = track.build_dataset([r], cfg=FINAL)            # whole night
     Xc, yc, _ = track.build_dataset([night_cut(r)], cfg=FINAL)  # cut night (as in training)
     assert len(yw) == len(r.labels) and len(yc) == e - s
-    nights.append(dict(group=r.group, Xw=Xw, yw=np.asarray(yw), Xc=Xc, yc=np.asarray(yc), win=(s, e)))
+    ok = train_mask(r)                                          # False = no signal: not for training
+    nights.append(dict(group=r.group, Xw=Xw, yw=np.asarray(yw), Xc=Xc, yc=np.asarray(yc), win=(s, e),
+                       okw=ok, okc=ok[s:e]))
 log(f"features built in {time.time()-t0:.0f} s ({nights[0]['Xc'].shape[1]} features)")
 
 def panel(y_true, y_pred, groups):
@@ -136,14 +151,19 @@ def run(subjects, cv, seed):
         assert not test_g & {n["group"] for n in train}
         clf = track._baseline(track._cfg({"seed": seed}))
         clf.set_params(clf__n_jobs=-1)
-        clf.fit(np.vstack([n["Xc"] for n in train]), np.concatenate([n["yc"] for n in train]))
+        clf.fit(np.vstack([n["Xc"][n["okc"]] for n in train]),
+                np.concatenate([n["yc"][n["okc"]] for n in train]))
         classes = list(clf.classes_)
-        T = transition_matrix([n["yc"] for n in train], classes)   # training nights only
+        T = transition_matrix([n["yc"] for n in train], classes,
+                              [n["okc"] for n in train])                     # training nights only
         for n in test:
-            for scoring, X, y in (("cut", n["Xc"], n["yc"]), ("whole", n["Xw"], n["yw"])):
+            for scoring, X, y, ok in (("cut", n["Xc"], n["yc"], n["okc"]),
+                                      ("whole", n["Xw"], n["yw"], n["okw"])):
                 P = clf.predict_proba(X)
                 p_rf = P.argmax(1)
-                preds = {"rf": p_rf, "mode3": mode_filter(p_rf, len(classes)), "hmm": viterbi(P, T)}
+                E = P.copy()
+                E[~ok] = 1.0 / len(classes)    # no signal = no evidence: Viterbi bridges from the neighbours
+                preds = {"rf": p_rf, "mode3": mode_filter(p_rf, len(classes)), "hmm": viterbi(E, T)}
                 for m, pi in preds.items():
                     lab = np.array(classes)[pi]
                     add((scoring, m), y, lab, n["group"])

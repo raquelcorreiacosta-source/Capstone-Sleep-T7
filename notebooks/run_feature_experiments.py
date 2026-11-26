@@ -11,6 +11,7 @@ os.chdir(os.path.join(ROOT, "notebooks"))
 from sleep_edf import SleepEDFTrack
 from sleep_edf_features import FeatureSleepTrack
 from adapter import Recording
+from integrity import attach_rails, screen, train_mask_for, summary_line
 from sklearn.metrics import recall_score
 import numpy as np
 
@@ -21,6 +22,8 @@ track = SleepEDFTrack()
 recs_all = track.load_cached("data_cache/sleep_edf")
 recs_all = [r for r in recs_all if r.group in {f"SC4{s:02d}" for s in SUBJ}]
 track.assert_no_holdout(recs_all)
+attach_rails(recs_all, "data_cache/sleep_edf")    # integrity check on the raw nights (tracks/integrity.py)
+recs_all, bad_nights, _ = screen(recs_all)
 recs_young = [r for r in recs_all if r.group in {f"SC4{s:02d}" for s in YOUNG}]
 
 EXPERIMENTS = [
@@ -50,7 +53,9 @@ def night_cut(rec, wake_min=WAKE_MIN, epoch_s=EPOCH_DURATION):
     first, last = sleep_idx[0], sleep_idx[-1]
     start = max(0, first - pad)
     end = min(len(rec.labels), last + pad + 1)
-    meta = dict(rec.meta)
+    # per-epoch meta (the integrity flags) is cropped with the signal
+    meta = {k: v[start:end] if isinstance(v, np.ndarray) and len(v) == len(rec.labels) else v
+            for k, v in rec.meta.items()}
     meta["crop"] = (int(start), int(end))
     return Recording(group=rec.group, fs=rec.fs,
                      epochs={ch: sig[start:end] for ch, sig in rec.epochs.items()},
@@ -77,13 +82,15 @@ def log(s):
 log(f"Raquel feature experiments — run started {time.strftime('%Y-%m-%d %H:%M')} — "
     f"{len(recs_all)} recordings / {len({r.group for r in recs_all})} subjects (young: {len({r.group for r in recs_young})})"
     f" — {sum(len(r.labels) for r in recs_all)} epochs")
+log(summary_line(recs_all, bad_nights))
 summary = []
 ftrack = FeatureSleepTrack()
 for dname, drecs, cv in DATASETS:
+    mask = train_mask_for(drecs)          # epochs with no signal: out of training, still scored
     for name, feat_cfg in EXPERIMENTS:
         t0 = time.time()
         X, y, g = ftrack.build_dataset(drecs, cfg=feat_cfg)
-        r = ftrack.evaluate(X, y, g, cfg={**feat_cfg, **cv})
+        r = ftrack.evaluate(X, y, g, cfg={**feat_cfg, **cv}, train_mask=mask)
         rec = recall_score(r["y_true"], r["y_pred"], labels=STAGES, average=None)
         worst = min(r["spread_rows"], key=lambda q: q["cohens_kappa"])
         log(f"{dname} | {name}\n   {r['summary']}\n   macro-F1 {r['macro_f1']:.3f} | balanced acc "
