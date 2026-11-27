@@ -11,6 +11,10 @@ Input per 30-s epoch: EEG, EOG, EMG (3 channels x 3000 samples) of the epoch and
 neighbours (t-1, t, t+1 -> 3 x 9000), the same context idea as the RF features. Each channel is
 robust-scaled per night (median / IQR of that night only: no other recording, no labels).
 
+Data integrity (tracks/integrity.py), on the raw nights before anything else: broken nights
+are removed; epochs with no signal (non-finite, flatline, <5 uV, >50% at the sensor rail) are
+not training samples and do not enter the night's median / IQR, but every test epoch is scored.
+
 Network: 4 convolution blocks -> global average -> 5 classes, about 87 000 weights.
 Class imbalance: cross-entropy weighted by 1/class frequency of the training fold (the
 same "balanced" choice as the RF). Fixed training length (8 passes, Adam, lr 1e-3, batch 256):
@@ -33,6 +37,7 @@ from scipy.stats import wilcoxon
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import cohen_kappa_score, accuracy_score, f1_score, recall_score
 from sleep_edf import SleepEDFTrack
+from integrity import attach_rails, screen, train_mask, summary_line
 
 YOUNG = [0,1,2,3,4,5,6,7,9,10,11,12,13,14,15,17,18,19]
 OLDER = [22,23,25,27,30,31,33,35,41,49,50,53,55,60,65,67,70,77]
@@ -57,20 +62,25 @@ track = SleepEDFTrack()
 recs = track.load_cached("data_cache/sleep_edf")
 recs = [r for r in recs if r.group in {f"SC4{s:02d}" for s in YOUNG + OLDER}]
 track.assert_no_holdout(recs)
+attach_rails(recs, "data_cache/sleep_edf")        # integrity check on the raw nights
+recs, bad_nights, _ = screen(recs)
 cfg = track._cfg(PRE)
 lab_ix = {s: i for i, s in enumerate(STAGES)}
 nights = []
 t0 = time.time()
 for r in recs:
+    ok = train_mask(r)                                 # False = no signal: not a training sample
     p = track.preprocess(r, cfg)
     X = np.stack([p.epochs[c] for c in ("eeg", "eog", "emg")], 1).astype(np.float32)   # (n, 3, 3000)
-    med = np.median(X, axis=(0, 2), keepdims=True)
-    iqr = np.subtract(*np.percentile(X, [75, 25], axis=(0, 2), keepdims=True)) + 1e-6
+    ref = X[ok] if ok.any() else X                     # dead epochs do not set the night's scale
+    med = np.median(ref, axis=(0, 2), keepdims=True)
+    iqr = np.subtract(*np.percentile(ref, [75, 25], axis=(0, 2), keepdims=True)) + 1e-6
     X = np.clip((X - med) / iqr, -20, 20).astype(np.float32)
     y = np.array([lab_ix[l] for l in r.labels])
-    nights.append(dict(group=r.group, X=torch.from_numpy(X), y=y, win=crop_bounds(r.labels)))
+    nights.append(dict(group=r.group, X=torch.from_numpy(X), y=y, win=crop_bounds(r.labels), ok=ok))
 log(f"CNN experiment - started {time.strftime('%Y-%m-%d %H:%M')} - {len(nights)} nights, "
     f"{len({n['group'] for n in nights})} subjects - signals ready in {time.time()-t0:.0f} s")
+log(summary_line(recs, bad_nights))
 
 def batch_x(night, idx):
     """t-1, t, t+1 epochs side by side -> (B, 3, 9000); the night's edges repeat the epoch."""
@@ -103,10 +113,13 @@ for k, (tr, te) in enumerate(folds):
     train = [n for n in nights if n["group"] not in test_g]
     test = [n for n in nights if n["group"] in test_g]
     assert not test_g & {n["group"] for n in train}
-    # training samples = (night, epoch) inside each training night's cut window
-    samples = np.concatenate([np.stack([np.full(n["win"][1] - n["win"][0], j),
-                                        np.arange(*n["win"])], 1) for j, n in enumerate(train)])
-    ytr = np.concatenate([n["y"][slice(*n["win"])] for n in train])
+    # training samples = (night, epoch) inside each training night's cut window, usable epochs only
+    samples, ytr = [], []
+    for j, n in enumerate(train):
+        ix = np.arange(*n["win"])
+        ix = ix[n["ok"][ix]]
+        samples.append(np.stack([np.full(len(ix), j), ix], 1)); ytr.append(n["y"][ix])
+    samples, ytr = np.concatenate(samples), np.concatenate(ytr)
     w = len(ytr) / (5 * np.bincount(ytr, minlength=5))
     lossf = nn.CrossEntropyLoss(weight=torch.tensor(w, dtype=torch.float32))
     torch.manual_seed(SEED + k)

@@ -1813,7 +1813,7 @@ class TrackAdapter:
         rep["notes"] = list(getattr(self, "notes", []))
         return rep
 
-    def evaluate(self, X, y, groups, clf=None, cfg=None):
+    def evaluate(self, X, y, groups, clf=None, cfg=None, train_mask=None):
         """Subject/record-independent evaluation with a leakage guard on every
         fold, threading modules 4 (selection) and 5 (classification) INSIDE the
         fold. Uses leave-one-group-out when there are few groups (e.g. a handful
@@ -1837,9 +1837,18 @@ class TrackAdapter:
         **Report the spread, not just the pooled number** (§16.3, definition of
         done #2): a pooled kappa hides that one subject scored 0.34. Pass the
         whole dict to `self.report(rep)` for the §16.8 panel.
+
+        `train_mask` (optional, one bool per row of `X`): rows marked False are
+        left out of every TRAINING fold but are still predicted and scored when
+        they fall in a test fold — e.g. epochs the integrity check found to carry
+        no signal. The folds themselves are cut on all rows, so they do not change.
         """
         from sklearn.base import clone
         from sklearn.model_selection import LeaveOneGroupOut, GroupKFold
+        if train_mask is not None:
+            train_mask = np.asarray(train_mask, dtype=bool)
+            if train_mask.shape != (len(y),):
+                raise ValueError(f"train_mask has shape {train_mask.shape}, expected ({len(y)},)")
         if clf is not None and cfg and "imbalance" in cfg:
             self.note(
                 "evaluate(): cfg['imbalance'] is only applied inside the shipped "
@@ -1857,6 +1866,8 @@ class TrackAdapter:
         yt, yp, gg, ff = [], [], [], []
         for k, (tr, te) in enumerate(folds):
             C.assert_no_subject_leak(groups[tr], groups[te])
+            if train_mask is not None:
+                tr = tr[train_mask[tr]]
             # module 4 — selection is fit on the TRAINING fold only (§16.2)
             sel = self.select_features(X[tr], y[tr], cfg)
             Xtr, Xte = _transform(sel, X[tr]), _transform(sel, X[te])
@@ -1870,7 +1881,7 @@ class TrackAdapter:
         return self._make_report(yt, yp, groups=gg, folds=ff, n_groups=n_groups)
 
     # ---- per-track hold-out evaluation ----
-    def train_baseline(self, train_recs, clf=None, cfg=None):
+    def train_baseline(self, train_recs, clf=None, cfg=None, train_mask=None):
         """Modules 2-5 on the FULL training set -> a frozen `FittedModel`
         (selector + classifier) ready for `infer()` / `write_submission()`.
 
@@ -1878,9 +1889,17 @@ class TrackAdapter:
         the config `infer()` / `write_submission()` reuse by default — so a model
         trained under a custom preprocessing/spectral/selection recipe cannot
         later be asked to predict from default-pipeline features. See
-        `infer.__doc__` for what happens if you pass a conflicting cfg anyway."""
+        `infer.__doc__` for what happens if you pass a conflicting cfg anyway.
+
+        `train_mask` (optional): one bool per epoch of `train_recs`, concatenated
+        in order; epochs marked False are not used to fit (see `evaluate`)."""
         cfg = self._cfg(cfg)
         X, y, g = self.build_dataset(train_recs, cfg)
+        if train_mask is not None:
+            train_mask = np.asarray(train_mask, dtype=bool)
+            if train_mask.shape != (len(y),):
+                raise ValueError(f"train_mask has shape {train_mask.shape}, expected ({len(y)},)")
+            X, y = X[train_mask], y[train_mask]
         sel = self.select_features(X, y, cfg)               # fit on train only — no test data here
         clf = clf or self._baseline(cfg)
         clf.fit(_transform(sel, X), y)
