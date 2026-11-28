@@ -1,0 +1,123 @@
+cnn_lstm_sqrt_es15 - started 2026-11-25 16:03 - 133 nights, 68 subjects
+settings: SEQ_LEN 20, HIDDEN 128, WEIGHTS sqrt, MAX_PASSES 15, EARLY_STOP True (N_VAL 3, PATIENCE 3), BATCH_SEQ 16, LR 0.001, WD 0.0001, CLIP 5.0, TEST_STRIDE 10, seed 0
+folds checked: identical to run A (10 folds)
+fold 0: test ['SC402', 'SC403', 'SC422', 'SC429', 'SC437', 'SC473'] | val ['SC442', 'SC450', 'SC465'] | 143783 training epochs | weights W 0.78 N1 1.39 N2 0.74 N3 1.69 REM 1.22
+  fold 0 pass 0 train loss 0.794 | val loss 0.501 | 112 s
+  fold 0 pass 1 train loss 0.659 | val loss 0.515 | 110 s
+  fold 0 pass 2 train loss 0.628 | val loss 0.532 | 122 s
+  fold 0 pass 3 train loss 0.600 | val loss 0.498 | 131 s
+  fold 0 pass 4 train loss 0.589 | val loss 0.496 | 122 s
+  fold 0 pass 5 train loss 0.562 | val loss 0.490 | 127 s
+  fold 0 pass 6 train loss 0.552 | val loss 0.457 | 131 s
+  fold 0 pass 7 train loss 0.532 | val loss 0.451 | 132 s
+  fold 0 pass 8 train loss 0.525 | val loss 0.464 | 132 s
+  fold 0 pass 9 train loss 0.518 | val loss 0.492 | 131 s
+  fold 0 pass 10 train loss 0.518 | val loss 0.436 | 132 s
+  fold 0 pass 11 train loss 0.512 | val loss 0.484 | 132 s
+  fold 0 pass 12 train loss 0.503 | val loss 0.465 | 134 s
+  fold 0 pass 13 train loss 0.496 | val loss 0.474 | 132 s
+fold 0 done: 14 passes, best pass 10 | 1799 s
+fold 1: test ['SC417', 'SC418', 'SC431', 'SC450', 'SC451', 'SC465'] | val ['SC435', 'SC438', 'SC459'] | 144112 training epochs | weights W 0.78 N1 1.36 N2 0.74 N3 1.74 REM 1.22
+  fold 1 pass 0 train loss 0.791 | val loss 0.669 | 135 s
+  fold 1 pass 1 train loss 0.640 | val loss 0.532 | 135 s
+  fold 1 pass 2 train loss 0.608 | val loss 0.520 | 135 s
+  fold 1 pass 3 train loss 0.592 | val loss 0.492 | 136 s
+  fold 1 pass 4 train loss 0.568 | val loss 0.452 | 143 s
+  fold 1 pass 5 train loss 0.559 | val loss 0.468 | 159 s
+  fold 1 pass 6 train loss 0.538 | val loss 0.524 | 158 s
+  fold 1 pass 7 train loss 0.531 | val loss 0.481 | 160 s
+fold 1 done: 8 passes, best pass 4 | 1183 s
+fold 2: test ['SC404', 'SC405', 'SC409', 'SC419', 'SC420', 'SC436', 'SC476'] | val ['SC410', 'SC422', 'SC463'] | 145522 training epochs | weights W 0.76 N1 1.36 N2 0.76 N3 1.67 REM 1.25
+  fold 2 pass 0 train loss 0.777 | val loss 0.661 | 156 s
+  fold 2 pass 1 train loss 0.635 | val loss 0.759 | 139 s
+  fold 2 pass 2 train loss 0.617 | val loss 0.636 | 137 s
+  fold 2 pass 3 train loss 0.583 | val loss 0.598 | 137 s
+  fold 2 pass 4 train loss 0.566 | val loss 0.648 | 136 s
+  fold 2 pass 5 train loss 0.554 | val loss 0.594 | 137 s
+  fold 2 pass 6 train loss 0.546 | val loss 0.547 | 136 s
+  fold 2 pass 7 train loss 0.529 | val loss 0.537 | 134 s
+  fold 2 pass 8 train loss 0.525 | val loss 0.526 | 134 s
+  fold 2 pass 9 train loss 0.522 | val loss 0.649 | 134 s
+  fold 2 pass 10 train loss 0.515 | val loss 0.541 | 133 s
+  fold 2 pass 11 train loss 0.509 | val loss 0.521 | 134 s
+  fold 2 pass 12 train loss 0.501 | val loss 0.543 | 133 s
+  fold 2 pass 13 train loss 0.498 | val loss 0.530 | 132 s
+  fold 2 pass 14 train loss 0.498 | val loss 0.530 | 133 s
+fold 2 done: 15 passes, best pass 11 | 2065 s
+fold 3: test ['SC407', 'SC435', 'SC452', 'SC454', 'SC455', 'SC466', 'SC481'] | val ['SC405', 'SC412', 'SC460'] | 144685 training epochs | weights W 0.78 N1 1.37 N2 0.74 N3 1.73 REM 1.22
+  fold 3 pass 0 train loss 0.779 | val loss 0.958 | 133 s
+  fold 3 pass 1 train loss 0.642 | val loss 0.775 | 133 s
+  fold 3 pass 2 train loss 0.601 | val loss 0.694 | 132 s
+  fold 3 pass 3 train loss 0.578 | val loss 0.675 | 132 s
+  fold 3 pass 4 train loss 0.553 | val loss 0.657 | 132 s
+  fold 3 pass 5 train loss 0.544 | val loss 0.573 | 132 s
+  fold 3 pass 6 train loss 0.537 | val loss 0.650 | 131 s
+  fold 3 pass 7 train loss 0.527 | val loss 0.647 | 132 s
+  fold 3 pass 8 train loss 0.521 | val loss 0.625 | 132 s
+fold 3 done: 9 passes, best pass 5 | 1208 s
+fold 4: test ['SC414', 'SC426', 'SC430', 'SC438', 'SC449', 'SC458', 'SC467'] | val ['SC454', 'SC471', 'SC475'] | 142732 training epochs | weights W 0.78 N1 1.39 N2 0.75 N3 1.62 REM 1.21
+  fold 4 pass 0 train loss 0.797 | val loss 0.478 | 131 s
+  fold 4 pass 1 train loss 0.650 | val loss 0.476 | 131 s
+  fold 4 pass 2 train loss 0.630 | val loss 0.481 | 131 s
+  fold 4 pass 3 train loss 0.596 | val loss 0.452 | 130 s
+  fold 4 pass 4 train loss 0.584 | val loss 0.431 | 130 s
+  fold 4 pass 5 train loss 0.565 | val loss 0.560 | 130 s
+  fold 4 pass 6 train loss 0.567 | val loss 0.403 | 130 s
+  fold 4 pass 7 train loss 0.547 | val loss 0.389 | 130 s
+  fold 4 pass 8 train loss 0.542 | val loss 0.408 | 130 s
+  fold 4 pass 9 train loss 0.527 | val loss 0.433 | 130 s
+  fold 4 pass 10 train loss 0.530 | val loss 0.582 | 130 s
+fold 4 done: 11 passes, best pass 7 | 1453 s
+fold 5: test ['SC410', 'SC411', 'SC423', 'SC441', 'SC444', 'SC460', 'SC482'] | val ['SC401', 'SC451', 'SC462'] | 143798 training epochs | weights W 0.77 N1 1.39 N2 0.75 N3 1.71 REM 1.23
+  fold 5 pass 0 train loss 0.782 | val loss 0.667 | 132 s
+  fold 5 pass 1 train loss 0.637 | val loss 0.679 | 136 s
+  fold 5 pass 2 train loss 0.603 | val loss 0.630 | 137 s
+  fold 5 pass 3 train loss 0.570 | val loss 0.700 | 135 s
+  fold 5 pass 4 train loss 0.563 | val loss 0.657 | 148 s
+  fold 5 pass 5 train loss 0.550 | val loss 0.662 | 138 s
+fold 5 done: 6 passes, best pass 2 | 848 s
+fold 6: test ['SC400', 'SC406', 'SC445', 'SC447', 'SC453', 'SC459', 'SC471'] | val ['SC431', 'SC437', 'SC438'] | 142971 training epochs | weights W 0.78 N1 1.39 N2 0.74 N3 1.77 REM 1.22
+  fold 6 pass 0 train loss 0.801 | val loss 0.740 | 138 s
+  fold 6 pass 1 train loss 0.654 | val loss 0.497 | 137 s
+  fold 6 pass 2 train loss 0.616 | val loss 0.485 | 139 s
+  fold 6 pass 3 train loss 0.608 | val loss 0.517 | 137 s
+  fold 6 pass 4 train loss 0.575 | val loss 0.471 | 137 s
+  fold 6 pass 5 train loss 0.571 | val loss 0.486 | 138 s
+  fold 6 pass 6 train loss 0.558 | val loss 0.514 | 135 s
+  fold 6 pass 7 train loss 0.538 | val loss 0.481 | 128 s
+fold 6 done: 8 passes, best pass 4 | 1110 s
+fold 7: test ['SC421', 'SC425', 'SC427', 'SC434', 'SC443', 'SC461', 'SC474'] | val ['SC449', 'SC453', 'SC473'] | 142177 training epochs | weights W 0.78 N1 1.37 N2 0.74 N3 1.65 REM 1.23
+  fold 7 pass 0 train loss 0.770 | val loss 0.663 | 131 s
+  fold 7 pass 1 train loss 0.631 | val loss 0.653 | 137 s
+  fold 7 pass 2 train loss 0.595 | val loss 0.582 | 134 s
+  fold 7 pass 3 train loss 0.579 | val loss 0.559 | 135 s
+  fold 7 pass 4 train loss 0.548 | val loss 0.521 | 133 s
+  fold 7 pass 5 train loss 0.542 | val loss 0.535 | 133 s
+  fold 7 pass 6 train loss 0.529 | val loss 0.487 | 124 s
+  fold 7 pass 7 train loss 0.518 | val loss 0.486 | 124 s
+  fold 7 pass 8 train loss 0.510 | val loss 0.564 | 124 s
+  fold 7 pass 9 train loss 0.508 | val loss 0.508 | 123 s
+  fold 7 pass 10 train loss 0.505 | val loss 0.500 | 123 s
+fold 7 done: 11 passes, best pass 7 | 1440 s
+fold 8: test ['SC415', 'SC442', 'SC446', 'SC457', 'SC462', 'SC463', 'SC475'] | val ['SC417', 'SC422', 'SC452'] | 145477 training epochs | weights W 0.77 N1 1.38 N2 0.75 N3 1.69 REM 1.23
+  fold 8 pass 0 train loss 0.796 | val loss 0.749 | 128 s
+  fold 8 pass 1 train loss 0.652 | val loss 0.619 | 132 s
+  fold 8 pass 2 train loss 0.614 | val loss 0.640 | 137 s
+  fold 8 pass 3 train loss 0.586 | val loss 0.692 | 134 s
+  fold 8 pass 4 train loss 0.579 | val loss 0.717 | 137 s
+fold 8 done: 5 passes, best pass 1 | 691 s
+fold 9: test ['SC401', 'SC412', 'SC413', 'SC428', 'SC433', 'SC470', 'SC477'] | val ['SC431', 'SC466', 'SC476'] | 141482 training epochs | weights W 0.79 N1 1.37 N2 0.74 N3 1.67 REM 1.22
+  fold 9 pass 0 train loss 0.781 | val loss 0.654 | 138 s
+  fold 9 pass 1 train loss 0.628 | val loss 0.601 | 127 s
+  fold 9 pass 2 train loss 0.612 | val loss 0.677 | 123 s
+  fold 9 pass 3 train loss 0.580 | val loss 0.663 | 123 s
+  fold 9 pass 4 train loss 0.566 | val loss 0.701 | 124 s
+fold 9 done: 5 passes, best pass 1 | 654 s
+
+CNN+BiLSTM, cut test nights: kappa 0.715 (sd 0.097, 0.463-0.896) | pooled 0.731 | acc 0.802 | macro-F1 0.748 | recall W 0.90  N1 0.52  N2 0.78  N3 0.80  REM 0.83
+  vs RF (row 21): +0.053, 44/68 subjects better, Wilcoxon p = 0.00012 | young +0.003, older +0.071
+  vs CNN (run A): +0.054, 56/68 subjects better, Wilcoxon p = 1e-06 | young +0.025, older +0.064
+
+CNN+BiLSTM, whole test nights: kappa 0.804 (sd 0.083, 0.507-0.916) | pooled 0.804 | acc 0.902 | macro-F1 0.754 | recall W 0.97  N1 0.52  N2 0.78  N3 0.80  REM 0.83
+  vs CNN (run A): +0.044, 56/68 subjects better, Wilcoxon p = 4.6e-07 | young +0.026, older +0.050
+ALL DONE 2026-11-25 19:31
