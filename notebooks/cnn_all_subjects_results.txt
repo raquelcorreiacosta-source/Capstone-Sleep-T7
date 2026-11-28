@@ -1,0 +1,18 @@
+CNN experiment - started 2026-11-24 17:51 - 133 nights, 68 subjects - signals ready in 170 s
+fold 0: test [np.str_('SC402'), np.str_('SC403'), np.str_('SC422'), np.str_('SC429'), np.str_('SC437'), np.str_('SC473')] | 152454 training epochs | 2668 s
+fold 1: test [np.str_('SC417'), np.str_('SC418'), np.str_('SC431'), np.str_('SC450'), np.str_('SC451'), np.str_('SC465')] | 152769 training epochs | 2889 s
+fold 2: test [np.str_('SC404'), np.str_('SC405'), np.str_('SC409'), np.str_('SC419'), np.str_('SC420'), np.str_('SC436'), np.str_('SC476')] | 152095 training epochs | 2935 s
+fold 3: test [np.str_('SC407'), np.str_('SC435'), np.str_('SC452'), np.str_('SC454'), np.str_('SC455'), np.str_('SC466'), np.str_('SC481')] | 152024 training epochs | 2639 s
+fold 4: test [np.str_('SC414'), np.str_('SC426'), np.str_('SC430'), np.str_('SC438'), np.str_('SC449'), np.str_('SC458'), np.str_('SC467')] | 151343 training epochs | 2629 s
+fold 5: test [np.str_('SC410'), np.str_('SC411'), np.str_('SC423'), np.str_('SC441'), np.str_('SC444'), np.str_('SC460'), np.str_('SC482')] | 151396 training epochs | 2643 s
+fold 6: test [np.str_('SC400'), np.str_('SC406'), np.str_('SC445'), np.str_('SC447'), np.str_('SC453'), np.str_('SC459'), np.str_('SC471')] | 151280 training epochs | 2613 s
+fold 7: test [np.str_('SC421'), np.str_('SC425'), np.str_('SC427'), np.str_('SC434'), np.str_('SC443'), np.str_('SC461'), np.str_('SC474')] | 151455 training epochs | 2626 s
+fold 8: test [np.str_('SC415'), np.str_('SC442'), np.str_('SC446'), np.str_('SC457'), np.str_('SC462'), np.str_('SC463'), np.str_('SC475')] | 151456 training epochs | 2616 s
+fold 9: test [np.str_('SC401'), np.str_('SC412'), np.str_('SC413'), np.str_('SC428'), np.str_('SC433'), np.str_('SC470'), np.str_('SC477')] | 152082 training epochs | 2698 s
+
+CNN, cut test nights: kappa 0.662 (sd 0.107, 0.359-0.865) | pooled 0.678 | acc 0.754 | macro-F1 0.719 | recall W 0.84  N1 0.67  N2 0.65  N3 0.90  REM 0.82
+RF,  cut test nights: kappa 0.663 (sd 0.119) | acc 0.769 | macro-F1 0.680 | recall W 0.91  N1 0.22  N2 0.86  N3 0.72  REM 0.63
+CNN vs RF: -0.001, 30/68 subjects better, Wilcoxon p = 0.74 | young -0.022, older +0.007
+
+CNN, whole test nights: kappa 0.760 (sd 0.088, 0.515-0.915) | pooled 0.760 | acc 0.877 | macro-F1 0.725 | recall W 0.95  N1 0.67  N2 0.65  N3 0.90  REM 0.82
+ALL DONE 2026-11-25 01:21
