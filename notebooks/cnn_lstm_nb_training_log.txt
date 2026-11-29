@@ -1,0 +1,111 @@
+Training log of the full run of track_sleep_edf_cnn.ipynb (RUN_FULL = True), 28 Nov 2026
+
+360621 epochs (whole nights) | 168706 inside the cut windows | 0 left out by the integrity check
+  fit: 114 training nights (143952 epochs) | early-stopping subjects ['SC437', 'SC447', 'SC463'] | weights W 0.77 N1 1.40 N2 0.74 N3 1.72 REM 1.22
+    pass 0 train loss 0.791 | val loss 0.778 | 120 s
+    pass 1 train loss 0.650 | val loss 0.660 | 122 s
+    pass 2 train loss 0.619 | val loss 0.620 | 122 s
+    pass 3 train loss 0.589 | val loss 0.664 | 126 s
+    pass 4 train loss 0.567 | val loss 0.635 | 129 s
+    pass 5 train loss 0.554 | val loss 0.668 | 130 s
+  fit done: 6 passes, best pass 2 | 750 s
+  fit: 113 training nights (138473 epochs) | early-stopping subjects ['SC437', 'SC447', 'SC462'] | weights W 0.80 N1 1.38 N2 0.74 N3 1.68 REM 1.19
+    pass 0 train loss 0.798 | val loss 0.900 | 128 s
+    pass 1 train loss 0.659 | val loss 0.757 | 127 s
+    pass 2 train loss 0.604 | val loss 0.675 | 128 s
+    pass 3 train loss 0.569 | val loss 0.647 | 129 s
+    pass 4 train loss 0.562 | val loss 0.570 | 132 s
+    pass 5 train loss 0.550 | val loss 0.618 | 137 s
+    pass 6 train loss 0.521 | val loss 0.642 | 130 s
+    pass 7 train loss 0.523 | val loss 0.614 | 131 s
+  fit done: 8 passes, best pass 4 | 1042 s
+  fit: 114 training nights (144641 epochs) | early-stopping subjects ['SC443', 'SC451', 'SC465'] | weights W 0.77 N1 1.39 N2 0.75 N3 1.69 REM 1.21
+    pass 0 train loss 0.799 | val loss 0.788 | 144 s
+    pass 1 train loss 0.647 | val loss 0.604 | 148 s
+    pass 2 train loss 0.601 | val loss 0.686 | 149 s
+    pass 3 train loss 0.589 | val loss 0.607 | 149 s
+    pass 4 train loss 0.565 | val loss 0.568 | 142 s
+    pass 5 train loss 0.553 | val loss 0.599 | 149 s
+    pass 6 train loss 0.543 | val loss 0.569 | 150 s
+    pass 7 train loss 0.530 | val loss 0.564 | 153 s
+    pass 8 train loss 0.513 | val loss 0.588 | 149 s
+    pass 9 train loss 0.507 | val loss 0.569 | 158 s
+    pass 10 train loss 0.503 | val loss 0.591 | 154 s
+  fit done: 11 passes, best pass 7 | 1645 s
+  fit: 114 training nights (143084 epochs) | early-stopping subjects ['SC438', 'SC450', 'SC465'] | weights W 0.78 N1 1.36 N2 0.75 N3 1.67 REM 1.24
+    pass 0 train loss 0.785 | val loss 0.487 | 150 s
+    pass 1 train loss 0.647 | val loss 0.430 | 150 s
+    pass 2 train loss 0.604 | val loss 0.443 | 149 s
+    pass 3 train loss 0.586 | val loss 0.505 | 623 s
+    pass 4 train loss 0.561 | val loss 0.464 | 123 s
+  fit done: 5 passes, best pass 1 | 1194 s
+  fit: 113 training nights (143077 epochs) | early-stopping subjects ['SC437', 'SC446', 'SC462'] | weights W 0.78 N1 1.42 N2 0.75 N3 1.64 REM 1.21
+    pass 0 train loss 0.764 | val loss 0.704 | 133 s
+    pass 1 train loss 0.638 | val loss 0.731 | 141 s
+    pass 2 train loss 0.592 | val loss 0.775 | 133 s
+    pass 3 train loss 0.564 | val loss 0.628 | 143 s
+    pass 4 train loss 0.549 | val loss 0.649 | 144 s
+    pass 5 train loss 0.541 | val loss 0.726 | 144 s
+    pass 6 train loss 0.520 | val loss 0.622 | 146 s
+    pass 7 train loss 0.515 | val loss 0.627 | 143 s
+    pass 8 train loss 0.506 | val loss 0.705 | 150 s
+    pass 9 train loss 0.499 | val loss 0.707 | 144 s
+  fit done: 10 passes, best pass 6 | 1421 s
+  fit: 114 training nights (145765 epochs) | early-stopping subjects ['SC442', 'SC452', 'SC466'] | weights W 0.77 N1 1.36 N2 0.75 N3 1.75 REM 1.22
+    pass 0 train loss 0.774 | val loss 0.803 | 149 s
+    pass 1 train loss 0.645 | val loss 0.639 | 150 s
+    pass 2 train loss 0.604 | val loss 0.715 | 883 s
+    pass 3 train loss 0.583 | val loss 0.679 | 121 s
+    pass 4 train loss 0.559 | val loss 0.560 | 124 s
+    pass 5 train loss 0.551 | val loss 0.668 | 134 s
+    pass 6 train loss 0.538 | val loss 0.591 | 140 s
+    pass 7 train loss 0.520 | val loss 0.615 | 321 s
+  fit done: 8 passes, best pass 4 | 2022 s
+  fit: 115 training nights (146556 epochs) | early-stopping subjects ['SC443', 'SC451', 'SC466'] | weights W 0.76 N1 1.39 N2 0.75 N3 1.72 REM 1.25
+    pass 0 train loss 0.786 | val loss 0.837 | 124 s
+    pass 1 train loss 0.653 | val loss 0.950 | 136 s
+    pass 2 train loss 0.607 | val loss 0.734 | 140 s
+    pass 3 train loss 0.585 | val loss 0.732 | 141 s
+    pass 4 train loss 0.573 | val loss 0.793 | 147 s
+    pass 5 train loss 0.562 | val loss 0.660 | 142 s
+    pass 6 train loss 0.536 | val loss 0.688 | 148 s
+    pass 7 train loss 0.536 | val loss 0.675 | 145 s
+    pass 8 train loss 0.516 | val loss 0.725 | 160 s
+  fit done: 9 passes, best pass 5 | 1282 s
+  fit: 113 training nights (143181 epochs) | early-stopping subjects ['SC437', 'SC446', 'SC463'] | weights W 0.78 N1 1.41 N2 0.75 N3 1.65 REM 1.21
+    pass 0 train loss 0.771 | val loss 0.915 | 146 s
+    pass 1 train loss 0.642 | val loss 0.706 | 144 s
+    pass 2 train loss 0.605 | val loss 0.638 | 165 s
+    pass 3 train loss 0.584 | val loss 0.663 | 3224 s
+    pass 4 train loss 0.556 | val loss 0.622 | 220 s
+    pass 5 train loss 0.549 | val loss 0.595 | 219 s
+    pass 6 train loss 0.536 | val loss 0.679 | 125 s
+    pass 7 train loss 0.519 | val loss 0.580 | 124 s
+    pass 8 train loss 0.512 | val loss 0.612 | 227 s
+    pass 9 train loss 0.507 | val loss 0.590 | 122 s
+    pass 10 train loss 0.497 | val loss 0.548 | 131 s
+    pass 11 train loss 0.495 | val loss 0.533 | 146 s
+    pass 12 train loss 0.491 | val loss 0.522 | 144 s
+    pass 13 train loss 0.499 | val loss 0.557 | 849 s
+    pass 14 train loss 0.481 | val loss 0.543 | 119 s
+  fit done: 15 passes, best pass 12 | 6105 s
+  fit: 113 training nights (140781 epochs) | early-stopping subjects ['SC438', 'SC449', 'SC465'] | weights W 0.79 N1 1.35 N2 0.74 N3 1.67 REM 1.22
+    pass 0 train loss 0.788 | val loss 0.613 | 122 s
+    pass 1 train loss 0.655 | val loss 0.571 | 132 s
+    pass 2 train loss 0.612 | val loss 0.626 | 138 s
+    pass 3 train loss 0.597 | val loss 0.517 | 2454 s
+    pass 4 train loss 0.568 | val loss 0.405 | 117 s
+    pass 5 train loss 0.569 | val loss 0.462 | 118 s
+    pass 6 train loss 0.545 | val loss 0.478 | 119 s
+    pass 7 train loss 0.535 | val loss 0.463 | 122 s
+  fit done: 8 passes, best pass 4 | 3324 s
+  fit: 115 training nights (145743 epochs) | early-stopping subjects ['SC442', 'SC450', 'SC466'] | weights W 0.77 N1 1.38 N2 0.74 N3 1.70 REM 1.24
+    pass 0 train loss 0.790 | val loss 0.710 | 132 s
+    pass 1 train loss 0.645 | val loss 0.662 | 129 s
+    pass 2 train loss 0.620 | val loss 0.546 | 126 s
+    pass 3 train loss 0.587 | val loss 0.786 | 127 s
+    pass 4 train loss 0.567 | val loss 0.721 | 128 s
+    pass 5 train loss 0.555 | val loss 0.573 | 129 s
+  fit done: 6 passes, best pass 2 | 770 s
+
+68 subjects | 10 folds | 329 min
