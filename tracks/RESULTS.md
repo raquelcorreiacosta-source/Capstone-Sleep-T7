@@ -230,6 +230,32 @@ row 8, subjects improved / total.
   before running.
 - **Configurations compared so far: 9** (+ the 2 baselines), on 2 datasets.
 
+### Planned — final model choice: RF, CNN + BiLSTM, or their average, registered 2026-11-29 before running
+
+The two single models are both logged on all 68 subjects: the RF (row 23; whole nights 0.758, row 26) and the
+CNN + BiLSTM (row 25; run again in `notebooks/track_sleep_edf_cnn.ipynb` through `track.evaluate()`: cut 0.724,
+whole 0.807). They make different errors (RF better on N2, CNN + BiLSTM on N1, N3 and REM), so averaging their
+probabilities (soft voting) is a candidate final model. This plan is fixed before section 11 of the CNN notebook
+is run. Budget: **3 candidates, 1 combination weight, no other variants.**
+
+| # | Candidate | How | Why |
+|---|---|---|---|
+| A | RF | final RF of row 23 (42 features, balanced, 200 trees, seed 0), trained on cut nights, probabilities saved per fold | the feature-based reference |
+| B | CNN + BiLSTM | the notebook run (row 25 settings), out-of-fold probabilities saved by its 10 folds | the best single model so far |
+| C | RF + CNN average | P = 0.5 × P_RF + 0.5 × P_CNN per epoch → stage with the highest P | the two models make different errors |
+
+**Fixed in advance.**
+* Same 10 folds for all three: `track.evaluate()` on whole-night rows, cut-window training mask, `cfg={"cv_max_splits": 10, "seed": 0}`. The RF is re-run with these folds (they differ from row 23's, see the CNN notebook, section 3e).
+* The weight is **0.5 / 0.5**. No other weight is tried; a weight tuned on these folds would be chosen on the test subjects.
+* Primary comparison: **C vs B** (the average against the better single model), per subject, cut nights (comparable with the other rows) and whole nights (the hold-out protocol). Paired Wilcoxon over the 68 subjects.
+
+**Expected before running.** Per stage, C should land between A and B (more N2 than B, less N1/N3/REM). Overall, at most a small gain over B: B is clearly the stronger model (+0.062 κ vs A) and usually the more confident one, so it should decide most disagreements.
+
+**Decision rule.**
+* **C becomes the final model only if** its mean κ is higher than B's on **both** cut and whole nights **and** the paired test C vs B gives p < 0.05 on cut nights.
+* Otherwise **B (CNN + BiLSTM alone)** is kept as the final model: the simpler of the two, one model to train and submit.
+* Either way, the **whole-night** κ (mean ± sd across subjects) of the chosen candidate goes into `EXPECTED_SCORE.md`, and the result of C is logged as its own row, kept or not.
+
 ## ⚠️ Before you fill in many rows — the garden of forking paths
 
 The harness guarantees that **no single run** leaks a subject. It cannot guarantee anything
