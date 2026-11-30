@@ -21,3 +21,13 @@ data_cache/
 labs/solutions/
 **/solutions/
 _bsp_repo/
+
+# Team T7: local files that never go in the repo
+.vscode/
+.venv/
+venv/
+Thumbs.db
+# QUICK_CHECK plumbing-test outputs of the CNN notebook (numbers are not results)
+notebooks/cnn_lstm_models/notebook_quick/
+notebooks/rf_oof_proba_quick.npz
+notebooks/*_quick.csv

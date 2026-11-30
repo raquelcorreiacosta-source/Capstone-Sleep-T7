@@ -8,3 +8,4 @@ scikit-learn==1.7.2
 PyWavelets==1.8.0
 pillow==12.2.0
 imbalanced-learn==0.14.2   # tracks/adapter.py imbalance="smote"|"adasyn" only
+torch==2.15.0              # CNN + BiLSTM (notebooks/track_sleep_edf_cnn.ipynb); CPU build: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
