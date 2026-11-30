@@ -14,6 +14,24 @@ Registered before the hold-out data was downloaded (`tracks/HOLDOUT_EVALUATION.m
 The hold-out is scored on whole nights, so the first row is our estimate. A hold-out κ within or a little below
 that range is what we expect.
 
+## Why scores above the human ceiling are not a leak
+
+The usual human ceiling is κ ≈ 0.76. Our whole-night estimate (0.832) is above it, and so are some cut-night
+scores: the young subjects average κ 0.810 on cut nights, and 35 of the 68 subjects are above 0.76. We checked why
+this is not leakage:
+
+- **Whole nights are easier than the ceiling suggests.** About 69 % of a whole night is Wake, which is easy to
+  recognise, so κ on whole nights is higher than κ on the sleep period. On the papers' window (sleep ± 30 min) the
+  mean is 0.751, below 0.76.
+- **Split by subject.** Both nights of a subject are always in the same fold, so the model never sees the test
+  person during training.
+- **Nothing learns from the test fold.** The RF and the network are fit on the training side only. The network's
+  early-stopping subjects are taken from the training side, and each night is scaled with its own median and IQR,
+  without labels.
+- **Young, healthy subjects are easier.** Their sleep stages are clearer than the older subjects' (cut nights:
+  young 0.810, older 0.730). And 0.76 is an average agreement across scorers and datasets, not a hard limit for
+  any single subject.
+
 ## How it was estimated
 
 - **Split unit:** subject (both nights of a subject always in the same fold).
