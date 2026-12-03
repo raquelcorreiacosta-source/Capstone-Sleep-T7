@@ -49,6 +49,7 @@ random-forest pipeline on its own, with the signal-processing, feature and error
 | `predictions.csv` | hold-out predictions, `record,epoch,label` |
 | `tracks/integrity.py` | data integrity check (broken nights, flat or clipped epochs) |
 | `notebooks/run_*.py` | the scripts of the earlier experiments logged in `RESULTS.md` |
+| `course_material/` | course files the project does not use (book demos, labs, other tracks' notebooks) |
 
 Built on the CM2013 course repository (https://github.com/farhad-abtahi/CM2013). Licenses: code MIT
 (`LICENSE`), notebooks and written content CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`). Sleep-EDF data:
